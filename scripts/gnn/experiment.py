@@ -155,6 +155,9 @@ def evaluate():
             per_seed_rows.append(s)
         mp = seed_mean_predictions(pred)
         mean_preds[mode] = mp
+        mp.to_csv(EVAL_DIR /
+                  f"validation_predictions_seed_ensemble_{mode}.csv.gz",
+                  index=False, compression="gzip")
         s = summarize(mp)
         s.insert(0, "graph_mode", mode)
         pooled_rows.append(s)
