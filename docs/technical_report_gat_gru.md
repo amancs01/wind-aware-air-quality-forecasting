@@ -161,6 +161,37 @@ Tables are in `results/gat_gru/evaluation/`.
 ### 7.4 Ablations (H1 and H2)
 The static-distance GAT-GRU and the matched no-graph GRU use the same grid, the same 3 folds and the same 5 seeds. **Their runs are in progress.** Paired results will be added to `validation_paired_comparisons.csv` and to this section when the runs finish. No claim about H1 or H2 is made until then.
 
+**Static-distance tuning (finished; the run was then stopped by the host for low memory before its seed training).**
+
+The static-distance tuning scores match the wind-dynamic ones to within 0.05 µg/m³ on every configuration and fold. For the selected configuration (d64, lr 3e-4):
+
+| Fold | Static | Wind |
+|---|---|---|
+| fold_1 | 18.88 | 18.92 |
+| fold_2 | 25.76 | 25.77 |
+| fold_3 | 11.17 | 11.17 |
+
+**Edge sensitivity check (inference only, fold_3 validation; `scripts/analysis/gat_gru_edge_sensitivity.py`).**
+
+The five trained wind-dynamic models were re-scored after changing their edge inputs. The table shows 6 h RMSE.
+
+| Seed | As trained | Static attribute | Attribute = 0 | Attribute = 1 | No neighbour edges (self-loop only) |
+|---|---|---|---|---|---|
+| 0 | 11.169 | 11.169 | 11.169 | 11.168 | 11.196 |
+| 1 | 11.267 | 11.270 | 11.267 | 11.276 | 11.333 |
+| 2 | 11.813 | 11.807 | 11.814 | 11.803 | 11.869 |
+| 3 | 11.929 | 11.930 | 11.929 | 11.929 | 11.890 |
+| 4 | 10.897 | 10.907 | 10.895 | 10.923 | 10.951 |
+
+**What the check shows:**
+- **The wind attribute is effectively ignored.** Replacing it changes 6 h RMSE by at most 0.03 µg/m³.
+- **Messages from neighbours matter only a little.** Removing them changes 6 h RMSE by −0.04 to +0.07 µg/m³.
+- **Most of the skill is temporal.** In this architecture it comes from the GRU over each node's own history.
+
+**Why this probably happens.** The wind weight enters only as an additive term in the attention logits, through a learned linear map of a scalar that is usually small (mean active weight 0.106). In addition, only 33.6 % of edge-hours are valid.
+
+**Consequence.** Under the current design, H2 (wind beats static) is expected to be null. The no-graph ablation is needed to quantify H1.
+
 ## 8. Deviations from the proposal and earlier plan
 
 | Deviation | Why |
