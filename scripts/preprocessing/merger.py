@@ -5,6 +5,7 @@ import pandas as pd
 from logger import logger
 
 from config import (
+    DATA_CUTOFF_LOCAL,
     AIR_QUALITY_HOURLY_DIR,
     MERGED_DIR,
     PROFILING_DIR,
@@ -123,6 +124,12 @@ class DataMerger:
         air_df["timestamp"] = self._parse_local_timestamp(
             air_df["timestamp"]
         )
+
+        # Protocol cutoff: local weather files extend past the cutoff;
+        # nothing after it may enter the merged data.
+        cutoff = pd.Timestamp(DATA_CUTOFF_LOCAL)
+        weather_df = weather_df[weather_df["timestamp"] <= cutoff]
+        air_df = air_df[air_df["timestamp"] <= cutoff]
 
         weather_df = weather_df.sort_values("timestamp")
         air_df = air_df.sort_values("timestamp")

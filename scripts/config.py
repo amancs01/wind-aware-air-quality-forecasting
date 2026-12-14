@@ -82,6 +82,17 @@ FEATURE_ANALYSIS_DIR = RESULTS_DIR / "feature_analysis"
 
 # added part
 # ----------------------------
+# Research data cutoff (protocol-locked)
+# ----------------------------
+# No observation after this local (Asia/Kathmandu) timestamp may be
+# downloaded, merged, processed, or used for modelling. Test period T2
+# (after the cutoff) is protected by this constant.
+DATA_CUTOFF_LOCAL = "2026-07-11 23:00:00"
+# Same instant in UTC (Nepal is UTC+05:45), used for API requests.
+DATA_CUTOFF_UTC = "2026-07-11T17:15:00Z"
+DATA_CUTOFF_DATE = "2026-07-11"
+
+# ----------------------------
 # Graph Processing
 # ----------------------------
 
