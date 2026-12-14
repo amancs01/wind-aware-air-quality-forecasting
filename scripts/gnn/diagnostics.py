@@ -237,7 +237,7 @@ def figures():
         ax.set_xlabel("observed PM2.5 (ug/m3)")
         ax.set_ylabel("predicted PM2.5")
     fig.suptitle("Wind-dynamic GAT-GRU, Policy-B validation "
-                 "(5-seed ensemble)")
+                 "(5-seed ensemble; axes clipped at 99.5th percentile)")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "actual_vs_predicted_scatter.png", dpi=160)
     plt.close(fig)
@@ -249,7 +249,12 @@ def figures():
                              sharex=True)
     for ax, n in zip(np.atleast_1d(axes), top):
         d = d6[d6.node_position == n].sort_values("end_timestamp")
-        t = d.end_timestamp + pd.Timedelta(hours=C.PRIMARY_HORIZON)
+        # Reindex to a continuous hourly axis so gaps show as breaks
+        # instead of straight lines joining distant points.
+        d = d.set_index(d.end_timestamp
+                        + pd.Timedelta(hours=C.PRIMARY_HORIZON))
+        d = d[~d.index.duplicated()].asfreq("h")
+        t = d.index
         ax.plot(t, d.y_true, color="k", lw=1, label="observed")
         ax.plot(t, d.y_pred, color="tab:blue", lw=1,
                 label="GAT-GRU (6 h ahead)")
