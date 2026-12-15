@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from gnn import constants as C
-from gnn.metrics import paired_block_bootstrap, summarize
+from gnn.metrics import holm_adjust, paired_block_bootstrap, summarize
 from gnn.train import TrainConfig, train_run
 from logger import logger
 
@@ -141,7 +141,20 @@ def seed_mean_predictions(pred):
     return agg
 
 
+def _archive_evaluation():
+    """Copy existing evaluation outputs aside before they are rewritten."""
+    import shutil
+    from datetime import datetime
+    if not EVAL_DIR.exists() or not any(EVAL_DIR.iterdir()):
+        return
+    dest = (C.GNN_RESULTS_DIR / "archive" /
+            f"evaluation_{datetime.now():%Y%m%d_%H%M%S}")
+    shutil.copytree(EVAL_DIR, dest)
+    logger.info(f"archived previous evaluation to {dest}")
+
+
 def evaluate():
+    _archive_evaluation()
     EVAL_DIR.mkdir(parents=True, exist_ok=True)
     per_seed_rows, pooled_rows, mean_preds = [], [], {}
     for mode in ("wind_dynamic", "static_distance", "no_graph"):
@@ -190,21 +203,29 @@ def evaluate():
             r = paired_block_bootstrap(pa, pb)
             comparisons.append({"model_a": a, "model_b": b, "horizon": h,
                                 **r})
-        # persistence reference
-    if "wind_dynamic" in mean_preds:
+    for mode, mp in mean_preds.items():
         for h in C.HORIZONS:
-            pa = mean_preds["wind_dynamic"]
-            pa = pa[pa.horizon == h]
-            pb = pa.assign(y_pred=pa["pm_t"])
-            comparisons.append({"model_a": "wind_dynamic",
-                                "model_b": "persistence", "horizon": h,
-                                **paired_block_bootstrap(pa, pb)})
-            pd_ = pa.assign(y_pred=pa["diurnal_ref"])
-            comparisons.append({"model_a": "wind_dynamic",
-                                "model_b": "diurnal_persistence",
-                                "horizon": h,
-                                **paired_block_bootstrap(pa, pd_)})
+            pa = mp[mp.horizon == h]
+            for ref, col in (("persistence", "pm_t"),
+                             ("diurnal_persistence", "diurnal_ref")):
+                if ref == "diurnal_persistence" and h == 24:
+                    continue  # identical to persistence at 24 h
+                comparisons.append({
+                    "model_a": mode, "model_b": ref, "horizon": h,
+                    **paired_block_bootstrap(pa, pa.assign(y_pred=pa[col]))})
     comp = pd.DataFrame(comparisons)
+    # Protocol hypotheses at the primary horizon, Holm-adjusted together.
+    # On validation data this is descriptive; the decision rule itself
+    # applies to the frozen T1/T2 scoring.
+    hyp = {("static_distance", "no_graph"): "H1",
+           ("wind_dynamic", "static_distance"): "H2"}
+    comp["hypothesis"] = [
+        hyp.get((a, b), "") if h == C.PRIMARY_HORIZON else ""
+        for a, b, h in zip(comp.model_a, comp.model_b, comp.horizon)]
+    sel = comp["hypothesis"] != ""
+    comp["p_holm"] = np.nan
+    if sel.any():
+        comp.loc[sel, "p_holm"] = holm_adjust(comp.loc[sel, "p_boot"])
     comp.to_csv(EVAL_DIR / "validation_paired_comparisons.csv",
                 index=False)
     logger.info(f"\n{seed_stats}\n{comp}")

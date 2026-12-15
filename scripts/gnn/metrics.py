@@ -89,6 +89,23 @@ def paired_block_bootstrap(pred_a, pred_b, n_boot=2000, block="D",
         "rmse_diff": float(point),
         "ci_low": float(np.percentile(diffs, 2.5)),
         "ci_high": float(np.percentile(diffs, 97.5)),
+        # Two-sided bootstrap p-value (percentile method): twice the
+        # share of resamples on the far side of zero, capped at 1.
+        "p_boot": float(min(1.0, 2 * min((diffs >= 0).mean(),
+                                         (diffs <= 0).mean()))),
         "blocks": int(k),
         "n": int(n.sum()),
     }
+
+
+def holm_adjust(pvalues):
+    """Holm step-down adjusted p-values (same order as the input)."""
+    p = np.asarray(pvalues, float)
+    order = np.argsort(p)
+    m = len(p)
+    adj = np.empty(m)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, min(1.0, (m - rank) * p[i]))
+        adj[i] = running
+    return adj
