@@ -46,6 +46,11 @@ Stations in the Kathmandu Valley are close together, so pollution measured at on
 ## Honest limitations
 - **Wind data.** There are only 6 distinct wind series in the valley, which limits how much detail the wind edges can carry.
 - **Validation period.** It is short (about 34 days, pre-monsoon), so performance in winter is likely to differ.
-- **Ablations still running.** The static-distance and no-graph comparisons, which test whether the graph and the wind actually help, are in progress. **No claim about H1 or H2 is made until they finish.**
+- **The graph did not help on validation.** Under identical conditions (same samples, grid, folds and 5 seeds), the 6 h ensemble RMSE was:
+  - wind-dynamic: 10.83
+  - static-distance: 10.87
+  - no-graph GRU: 10.87
+
+  Neither H1 (static vs no-graph, Δ = +0.002, Holm p = 1.0) nor H2 (wind vs static, Δ = −0.04, Holm p = 1.0) is supported. The gain over persistence comes from temporal modelling. A training-data analysis shows that, with only 6 coarse wind series, wind direction adds no measurable information at 6 h, and the current attention layer can ignore the wind weight. A wind-gated message-passing redesign has been proposed for review (`docs/stage2_wind_message_passing_design.md`).
 - **Not done.** RF and XGB baselines, the correlation-edge experiment, virtual nodes and explainability are future work.
 - **Not yet scored.** The final T1 and T2 test results need a protocol freeze first.

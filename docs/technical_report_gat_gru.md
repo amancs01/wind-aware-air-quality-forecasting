@@ -159,9 +159,54 @@ Figures:
 Tables are in `results/gat_gru/evaluation/`.
 
 ### 7.4 Ablations (H1 and H2)
-The static-distance GAT-GRU and the matched no-graph GRU use the same grid, the same 3 folds and the same 5 seeds. **Their runs are in progress.** Paired results will be added to `validation_paired_comparisons.csv` and to this section when the runs finish. No claim about H1 or H2 is made until then.
+The static-distance GAT-GRU and the matched no-graph GRU use the same grid, the same 3 folds and the same 5 seeds. **Stage 1 finished on 2026-12-15.** All three models were scored on identical validation rows; the bootstrap checks that the keys are identical.
 
-**Static-distance tuning (finished; the run was then stopped by the host for low memory before its seed training).**
+**Selection.** The selected configurations were:
+- static: d64, lr 3e-4, mean over folds 18.60
+- no-graph: d64, lr 1e-3, mean 18.85
+- wind: d64, lr 3e-4, mean 18.62
+
+**6 h RMSE per seed (µg/m³):**
+
+| Seed | Wind-dynamic | Static-distance | No-graph |
+|---|---|---|---|
+| 0 | 11.169 | 11.167 | 11.163 |
+| 1 | 11.267 | 11.251 | 11.865 |
+| 2 | 11.813 | 11.850 | 11.699 |
+| 3 | 11.929 | 11.931 | 11.263 |
+| 4 | 10.897 | 10.876 | 10.921 |
+| **Mean ± std** | **11.415 ± 0.440** | **11.415 ± 0.457** | **11.382 ± 0.390** |
+
+**Seed-ensemble RMSE (µg/m³):**
+
+| h | Wind | Static | No-graph | Persistence |
+|---|---|---|---|---|
+| 1 | 5.884 | 5.914 | 5.952 | 6.413 |
+| **6** | **10.830** | **10.873** | **10.872** | 14.161 |
+| 12 | 12.364 | 12.029 | 11.861 | 13.852 |
+| 24 | 12.123 | 12.164 | 12.153 | 12.611 |
+
+**Paired day-block bootstrap of the ensemble RMSE difference (2,000 resamples; a negative value favours the first model):**
+
+| Comparison | h | Δ | 95 % CI | p (bootstrap) | Holm p |
+|---|---|---|---|---|---|
+| **H1:** static vs no-graph | 6 | +0.002 | [−0.294, +0.349] | 0.96 | 1.00 |
+| **H2:** wind vs static | 6 | −0.044 | [−0.289, +0.161] | 0.73 | 1.00 |
+| wind vs no-graph | 6 | −0.042 | [−0.201, +0.180] | 0.64 | — |
+| wind vs static | 1 | −0.031 | [−0.047, −0.019] | < 0.001 | — |
+| wind vs no-graph | 12 | +0.504 | [−0.044, +0.916] | 0.07 | — |
+| Every model vs persistence | 6 | −3.29 to −3.33 | all CIs exclude 0 | 0.01–0.02 | — |
+| Every model vs diurnal persistence | 6 | −0.93 to −0.97 | all CIs include 0 | 0.28–0.34 | — |
+
+**Interpretation (development validation only; the formal decision rule applies to T1/T2):**
+- **H1 is not supported on validation.** Adding a static-distance graph does not change 6 h RMSE (Δ = +0.002).
+- **H2 is not supported on validation.** Wind-dynamic edges do not improve on static edges at 6 h (Δ = −0.04, CI includes 0).
+- **The 1 h wind-vs-static difference is statistically clear but practically negligible.** It is 0.03 µg/m³ (0.5 %) on a secondary horizon outside the decision rule.
+- **The wind and static models behave almost identically, seed by seed.** They share initialisation and data order, and the trained GAT effectively ignores the edge attribute, as the sensitivity check below shows.
+- **All three neural models beat persistence at 6 h by about 23 %.** None beats diurnal persistence significantly. The skill comes from temporal modelling of each node's own history, not from the graph.
+- These results agree with the training-data analysis in `docs/stage2_wind_message_passing_design.md`: neighbours add R² 0.0009 at 6 h beyond a station's own history, and wind direction adds 0.0001, the same as time-shuffled wind.
+
+**Static-distance tuning compared with wind-dynamic tuning.**
 
 The static-distance tuning scores match the wind-dynamic ones to within 0.05 µg/m³ on every configuration and fold. For the selected configuration (d64, lr 3e-4):
 

@@ -37,3 +37,11 @@ $PY -m gnn.diagnostics manifest
 **Memory.** Each worker uses about 1 GB of private memory. With 3 workers, free RAM stayed between 1.3 and 2.0 GB (see `logs/ram_monitor.csv`).
 
 **Logs.** Use a new log name when resuming, so that `logs/seeds_static_distance.log` (from the interrupted run) is kept.
+
+## Update 2026-12-15 17:35: Stage 1 COMPLETE
+Resumed at 14:58 with 2 workers. The runs completed were:
+- static-distance seeds: 5/5 (16:23)
+- no-graph selection: 12/12 (17:18)
+- no-graph seeds: 5/5 (17:34)
+
+The combined evaluation ran afterwards. The previous evaluation, figures and manifest were archived to `results/gat_gru/archive/`. Nothing remains to resume.
