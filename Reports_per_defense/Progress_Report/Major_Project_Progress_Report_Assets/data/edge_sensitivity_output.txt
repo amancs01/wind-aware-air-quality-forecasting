@@ -1,0 +1,5 @@
+seed 0: wind (as trained)=11.169  static attr=11.169  zero attr=11.169  attr=1=11.168  no neighbour edges=11.196
+seed 1: wind (as trained)=11.267  static attr=11.270  zero attr=11.267  attr=1=11.276  no neighbour edges=11.333
+seed 2: wind (as trained)=11.813  static attr=11.807  zero attr=11.814  attr=1=11.803  no neighbour edges=11.869
+seed 3: wind (as trained)=11.929  static attr=11.930  zero attr=11.929  attr=1=11.929  no neighbour edges=11.890
+seed 4: wind (as trained)=10.897  static attr=10.907  zero attr=10.895  attr=1=10.923  no neighbour edges=10.951

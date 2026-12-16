@@ -1,0 +1,209 @@
+{
+  "graph": {
+    "data_cutoff_local": "2026-07-11 23:00:00",
+    "dev_era_start": "2025-11-26 15:00:00",
+    "dev_era_end": "2026-06-07 19:00:00",
+    "dev_timestamps": 4637,
+    "registry_nodes": 56,
+    "model_usable_nodes": 51,
+    "context_nodes": 41,
+    "supervised_nodes": 39,
+    "directed_candidate_edges": 204,
+    "undirected_pairs": 102,
+    "self_loops_added_in_model": 41,
+    "in_degree_min": 3,
+    "in_degree_median": 5.0,
+    "in_degree_max": 7,
+    "isolated_nodes": 0,
+    "weakly_connected_components": 1,
+    "strongly_connected_components": 1,
+    "lambda_km": 1.9299999475479126,
+    "edge_distance_km_min": 0.29899999499320984,
+    "edge_distance_km_median": 2.185999870300293,
+    "edge_distance_km_max": 5.014999866485596,
+    "valid_edge_hours_fraction": 0.33553007142041635,
+    "active_wind_edge_fraction_of_valid": 0.4832542518132038,
+    "mean_dynamic_weight_active": 0.10562839359045029,
+    "valid_node_hours_without_active_in_edge_fraction": 0.1971071490112207
+  },
+  "split_specs": [
+    {
+      "split_spec": "fold_1",
+      "split": "train",
+      "start_timestamp": "2025-11-26 15:00:00",
+      "end_timestamp": "2026-02-25 13:00:00",
+      "timestamps": 2183
+    },
+    {
+      "split_spec": "fold_1",
+      "split": "validation",
+      "start_timestamp": "2026-02-25 14:00:00",
+      "end_timestamp": "2026-03-31 15:00:00",
+      "timestamps": 818
+    },
+    {
+      "split_spec": "fold_2",
+      "split": "train",
+      "start_timestamp": "2025-11-26 15:00:00",
+      "end_timestamp": "2026-03-31 15:00:00",
+      "timestamps": 3001
+    },
+    {
+      "split_spec": "fold_2",
+      "split": "validation",
+      "start_timestamp": "2026-03-31 16:00:00",
+      "end_timestamp": "2026-05-04 17:00:00",
+      "timestamps": 818
+    },
+    {
+      "split_spec": "fold_3",
+      "split": "train",
+      "start_timestamp": "2025-11-26 15:00:00",
+      "end_timestamp": "2026-05-04 17:00:00",
+      "timestamps": 3819
+    },
+    {
+      "split_spec": "fold_3",
+      "split": "validation",
+      "start_timestamp": "2026-05-04 18:00:00",
+      "end_timestamp": "2026-06-07 19:00:00",
+      "timestamps": 818
+    }
+  ],
+  "dataset_summary": [
+    {
+      "split_spec": "fold_1",
+      "split": "train",
+      "windows": 2097,
+      "targets_h1": 47092,
+      "targets_h6": 46311,
+      "targets_h12": 45586,
+      "targets_h24": 44675,
+      "targets_all_horizons": 43368
+    },
+    {
+      "split_spec": "fold_1",
+      "split": "validation",
+      "windows": 794,
+      "targets_h1": 14815,
+      "targets_h6": 14478,
+      "targets_h12": 14136,
+      "targets_h24": 13587,
+      "targets_all_horizons": 13304
+    },
+    {
+      "split_spec": "fold_2",
+      "split": "train",
+      "windows": 2915,
+      "targets_h1": 62370,
+      "targets_h6": 61340,
+      "targets_h12": 60370,
+      "targets_h24": 59116,
+      "targets_all_horizons": 57513
+    },
+    {
+      "split_spec": "fold_2",
+      "split": "validation",
+      "windows": 758,
+      "targets_h1": 10766,
+      "targets_h6": 10526,
+      "targets_h12": 10289,
+      "targets_h24": 9885,
+      "targets_all_horizons": 9591
+    },
+    {
+      "split_spec": "fold_3",
+      "split": "train",
+      "windows": 3697,
+      "targets_h1": 73662,
+      "targets_h6": 72497,
+      "targets_h12": 71406,
+      "targets_h24": 69975,
+      "targets_all_horizons": 68073
+    },
+    {
+      "split_spec": "fold_3",
+      "split": "validation",
+      "windows": 721,
+      "targets_h1": 4763,
+      "targets_h6": 4453,
+      "targets_h12": 4124,
+      "targets_h24": 3495,
+      "targets_all_horizons": 3387
+    }
+  ],
+  "dataset_checks": {
+    "n": 28,
+    "passed": 28
+  },
+  "quality_flags": {
+    "range": 0,
+    "stuck": 3
+  },
+  "nodes": {
+    "context": 41,
+    "supervised": 39,
+    "context_only": [
+      "Dhathutole, Handigaun",
+      "Phora Durbar Kathman"
+    ]
+  },
+  "dev_arrays": {
+    "shape_node_features": [
+      4637,
+      41,
+      11
+    ],
+    "first_timestamp": "2025-11-26 15:00:00",
+    "last_timestamp": "2026-06-07 19:00:00",
+    "t1_start": "2026-06-07 20:00:00",
+    "t1_excluded": true,
+    "pm_observed_fraction": 0.5189278181330443,
+    "input_valid_fraction": 0.5189278181330443,
+    "wind_observed_fraction": 1.0
+  },
+  "wind_series": {
+    "distinct_among_context_nodes": 5,
+    "group_sizes": [
+      15,
+      14,
+      7,
+      3,
+      2
+    ]
+  },
+  "selection_runs": {
+    "wind_dynamic": 12,
+    "static_distance": 12,
+    "no_graph": 12
+  },
+  "selected": {
+    "wind_dynamic": "d64_h64_hd4_l1_do0.1_lr0.0003",
+    "static_distance": "d64_h64_hd4_l1_do0.1_lr0.0003",
+    "no_graph": "d64_h64_hd4_l1_do0.1_lr0.001"
+  },
+  "max_epochs_run_any_selection": 25,
+  "seed_runs": {
+    "wind_dynamic": 5,
+    "static_distance": 5,
+    "no_graph": 5
+  },
+  "checkpoints": 15,
+  "params": {
+    "no_graph": 26820,
+    "static_distance": 39364,
+    "wind_dynamic": 39364
+  },
+  "per_seed_h6_matches_result_json": true,
+  "identical_keys_across_models": true,
+  "identical_targets_across_models": true,
+  "recomputed_rmse_matches_saved": true,
+  "validation_h6": {
+    "nodes_with_targets": 36,
+    "first_end": "2026-05-05 17:00:00",
+    "last_end": "2026-06-07 13:00:00",
+    "mean_observed": 45.12688075454749,
+    "zero_observed_all_h": 41,
+    "day_blocks": 34
+  }
+}

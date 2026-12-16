@@ -1,0 +1,29 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+$h$ & Model & $n$ & RMSE & MAE & Bias & $R^2$ & WAPE & Med.\ node RMSE \\
+\midrule
+\multirow{5}{*}{1 h} & Wind-dynamic GAT-GRU & 4,763 & 5.884 & 3.901 & $+$0.04 & 0.807 & 0.087 & 5.546 \\
+ & Static-distance GAT-GRU & 4,763 & 5.914 & 3.922 & $+$0.09 & 0.804 & 0.088 & 5.582 \\
+ & No-graph GRU & 4,763 & 5.952 & 3.980 & $+$0.39 & 0.802 & 0.089 & 5.618 \\
+ & \textit{Persistence} & 4,763 & 6.413 & 4.195 & $-$0.05 & 0.770 & 0.094 & -- \\
+ & \textit{Diurnal persistence} & 4,763 & 11.848 & 8.619 & $+$0.94 & 0.215 & 0.193 & -- \\
+\midrule
+\multirow{5}{*}{6 h} & Wind-dynamic GAT-GRU & 4,453 & 10.830 & 7.881 & $-$1.21 & 0.365 & 0.175 & 10.510 \\
+ & Static-distance GAT-GRU & 4,453 & 10.873 & 7.895 & $-$0.78 & 0.360 & 0.175 & 10.537 \\
+ & No-graph GRU & 4,453 & 10.872 & 7.945 & $-$1.39 & 0.360 & 0.176 & 10.670 \\
+ & \textit{Persistence} & 4,453 & 14.161 & 10.736 & $+$0.00 & $-$0.085 & 0.238 & -- \\
+ & \textit{Diurnal persistence} & 4,453 & 11.800 & 8.609 & $+$0.69 & 0.246 & 0.191 & -- \\
+\midrule
+\multirow{5}{*}{12 h} & Wind-dynamic GAT-GRU & 4,124 & 12.364 & 9.814 & $-$3.83 & 0.205 & 0.218 & 11.998 \\
+ & Static-distance GAT-GRU & 4,124 & 12.029 & 9.493 & $-$2.95 & 0.248 & 0.211 & 11.524 \\
+ & No-graph GRU & 4,124 & 11.861 & 9.140 & $-$2.74 & 0.268 & 0.203 & 11.284 \\
+ & \textit{Persistence} & 4,124 & 13.852 & 10.859 & $+$0.26 & 0.002 & 0.241 & -- \\
+ & \textit{Diurnal persistence} & 4,124 & 12.101 & 8.817 & $+$0.46 & 0.239 & 0.196 & -- \\
+\midrule
+\multirow{5}{*}{24 h} & Wind-dynamic GAT-GRU & 3,495 & 12.123 & 8.942 & $-$2.06 & 0.217 & 0.208 & 12.833 \\
+ & Static-distance GAT-GRU & 3,495 & 12.164 & 8.987 & $-$1.97 & 0.212 & 0.209 & 12.831 \\
+ & No-graph GRU & 3,495 & 12.153 & 9.033 & $-$1.03 & 0.214 & 0.210 & 12.724 \\
+ & \textit{Persistence} & 3,495 & 12.611 & 9.335 & $+$1.26 & 0.153 & 0.217 & -- \\
+ & \textit{Diurnal persistence} & 3,495 & 12.611 & 9.335 & $+$1.26 & 0.153 & 0.217 & -- \\
+\bottomrule
+\end{tabular}
