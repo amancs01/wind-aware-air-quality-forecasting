@@ -179,8 +179,8 @@ See [`docs/data_sources.md`](docs/data_sources.md) for details on each data sour
 - [x] Persistence baseline
 - [x] Linear regression baseline
 - [x] Random Forest / XGBoost baselines
-- [x ] Graph construction from station geography + wind field
-- [ x] Wind-aware GAT-GRU model
+- [x] Graph construction from station geography + wind field
+- [x] Wind-aware GAT-GRU model
 - [ ] Explainability (attention weights, feature attribution)
 - [ ] FastAPI serving layer
 - [ ] React dashboard
