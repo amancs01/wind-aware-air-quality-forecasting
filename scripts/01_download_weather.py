@@ -3,6 +3,7 @@ from downloaders.base_downloader import BaseDownloader
 from clients.http_client import get_json
 from logger import logger
 from datetime import datetime
+from config import DATA_CUTOFF_DATE
 from config import (
     STATIONS_FILE,
     WEATHER_DIR,
@@ -45,6 +46,10 @@ class WeatherDownloader(BaseDownloader):
                     end_date = datetime.now().strftime("%Y-%m-%d")
                 else:
                     end_date = f"{year}-12-31"
+                # Protocol cutoff: never download weather after it.
+                end_date = min(end_date, DATA_CUTOFF_DATE)
+                if f"{year}-01-01" > end_date:
+                    continue
                 params = {
                     "latitude": lat,
                     "longitude": lon,

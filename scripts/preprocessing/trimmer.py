@@ -42,14 +42,8 @@ class DataTrimmer:
 
             df = pd.read_csv(csv_file)
 
-            print(df["pm2_5"].first_valid_index())
-
-            print(
-                df.loc[
-                    df["pm2_5"].first_valid_index(),
-                    "timestamp"
-                ]
-            )
+            # (debug prints removed: they raised KeyError for datasets
+            # without any PM2.5, before the None check below.)
             trimmed = self.trim_dataframe(df)
 
             if trimmed is None:

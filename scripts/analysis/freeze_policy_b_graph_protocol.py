@@ -16,7 +16,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 import numpy as np
 import pandas as pd
 
-from config import GRAPH_DIR, GRAPH_SNAPSHOTS_DIR
+from config import GRAPH_DIR, GRAPH_SNAPSHOTS_DIR, RESULTS_DIR
 from logger import logger
 
 
@@ -52,12 +52,12 @@ FEATURE_NAMES = [
 ]
 
 POLICY_SOURCE_NODE_FILE = (
-    Path("results") /
+    RESULTS_DIR /
     "graph_experiment_timeline" /
     "graph_timeline_policy_nodes.csv"
 )
 POLICY_SOURCE_SPLIT_FILE = (
-    Path("results") /
+    RESULTS_DIR /
     "graph_experiment_timeline" /
     "graph_timeline_splits.csv"
 )

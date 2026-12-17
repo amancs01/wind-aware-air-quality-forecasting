@@ -1,0 +1,2 @@
+weather locations: 54; distinct dev-era wind series: 6
+group sizes: [20, 19, 9, 3, 2, 1]

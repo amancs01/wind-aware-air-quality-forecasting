@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 from config import (
+    DATA_CUTOFF_LOCAL,
     AIR_QUALITY_HOURLY_DIR,
     AIR_QUALITY_HOURLY_RAW_DIR,
     STATIONS_METADATA_FILE,
@@ -124,6 +125,16 @@ class HourlyAirQualityPreparer:
         canonical_df = canonical_df[
             canonical_df["timestamp"].notna()
         ].copy()
+        # Protocol cutoff: drop any canonical hour after the cutoff.
+        after_cutoff = (
+            canonical_df["timestamp"] > pd.Timestamp(DATA_CUTOFF_LOCAL)
+        )
+        if after_cutoff.any():
+            logger.info(
+                f"{station}: dropped {int(after_cutoff.sum())} rows "
+                f"after cutoff {DATA_CUTOFF_LOCAL}"
+            )
+        canonical_df = canonical_df[~after_cutoff].copy()
         canonical_df["timestamp"] = canonical_df[
             "timestamp"
         ].dt.strftime("%Y-%m-%d %H:%M:%S")

@@ -1,5 +1,7 @@
 import calendar
 import time
+
+import pandas as pd
 from clients.http_client import get_json
 
 def fetch_all_measurements(
@@ -69,17 +71,28 @@ def fetch_all_hourly_measurements(
     base_url,
     headers,
     timeout,
+    cutoff_utc=None,
 ):
     all_results = []
     url = f"{base_url}/sensors/{int(sensor_id)}/hours"
     limit = 1000
+    if cutoff_utc is None:
+        from config import DATA_CUTOFF_UTC
+        cutoff_utc = DATA_CUTOFF_UTC
+    cutoff = pd.Timestamp(cutoff_utc)
 
     for month in range(1, 13):
 
         last_day = calendar.monthrange(year, month)[1]
 
+        month_start = pd.Timestamp(f"{year}-{month:02d}-01T00:00:00Z")
+        if month_start > cutoff:
+            break
+
         datetime_from = f"{year}-{month:02d}-01T00:00:00Z"
-        datetime_to = f"{year}-{month:02d}-{last_day}T23:59:59Z"
+        month_end = pd.Timestamp(f"{year}-{month:02d}-{last_day}T23:59:59Z")
+        # Never request data after the protocol cutoff (protects T2).
+        datetime_to = min(month_end, cutoff).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         month_results = []
         page = 1

@@ -1,0 +1,1978 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Major Project Progress Report</title><style>
+@page { size: A4; margin: 22mm 20mm 20mm 22mm;
+  @bottom-center { content: counter(page); font: 9pt Calibri, sans-serif; color: #555; }
+  @top-right { content: "Major Project Progress Report"; font: 8pt Calibri, sans-serif; color: #888; } }
+@page :first { @bottom-center { content: none; } @top-right { content: none; } }
+html { font-family: Cambria, Georgia, serif; font-size: 10.5pt; line-height: 1.42; color: #1a1a1a; }
+body { margin: 0; }
+h1, h2, h3, .cover, th, figcaption, .tcap, .toc { font-family: Calibri, "Segoe UI", sans-serif; }
+h1 { font-size: 19pt; color: #13365f; border-bottom: 1.5px solid #13365f; padding-bottom: 4pt;
+     margin: 0 0 12pt 0; break-before: page; break-after: avoid; }
+h2 { font-size: 13.5pt; color: #13365f; margin: 16pt 0 6pt; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 7pt 0; text-align: justify; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 7pt 0; padding-left: 20pt; } li { margin-bottom: 2pt; }
+code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f2f4f7; padding: 0 2pt; border-radius: 2px; }
+blockquote { margin: 8pt 0; padding: 8pt 11pt; background: #f3f6fa; border-left: 3px solid #4f7fb5; }
+blockquote p { margin: 0; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 12pt; font-size: 8.6pt; line-height: 1.3;
+        break-inside: avoid; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+th { background: #e8eef6; color: #13365f; text-align: left; font-weight: 700; padding: 3.5pt 5pt;
+     border-top: 1px solid #9fb4cf; border-bottom: 1px solid #9fb4cf; }
+td { padding: 3pt 5pt; border-bottom: 0.5px solid #d5dbe3; vertical-align: top; }
+.tcap { font-size: 9.3pt; margin: 10pt 0 3pt; break-after: avoid; text-align: left; }
+figure { margin: 10pt 0 14pt; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 118mm; }
+figcaption { font-size: 8.8pt; color: #333; margin-top: 4pt; text-align: left; line-height: 1.3; }
+hr { display: none; }
+.cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .inst { font-size: 12pt; color: #333; letter-spacing: .3pt; }
+.cover .kind { font-size: 13pt; color: #4f7fb5; text-transform: uppercase; letter-spacing: 2pt; margin-top: 60mm; }
+.cover .title { font-size: 26pt; color: #13365f; font-weight: 700; line-height: 1.15; margin-top: 6mm; }
+.cover .rule { border-top: 2px solid #13365f; width: 40mm; margin: 8mm 0; }
+.cover .meta { font-size: 10.5pt; color: #333; line-height: 1.6; }
+.cover .note { font-size: 9.5pt; color: #7a4a00; background: #fff6e5; border: 1px solid #e6c27a; padding: 8pt 10pt; }
+.toc h1 { break-before: page; }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc li { display: flex; align-items: baseline; margin: 0; padding: 1.6pt 0; font-size: 10pt; }
+.toc li.l1 { font-weight: 700; margin-top: 5pt; color: #13365f; }
+.toc li.l2 { padding-left: 16pt; font-size: 9.4pt; }
+.toc li a { color: inherit; text-decoration: none; }
+.toc li .dots { flex: 1; border-bottom: 1px dotted #999; margin: 0 4pt; transform: translateY(-3pt); }
+.toc .lists { margin-top: 14pt; font-size: 9pt; color: #444; }
+a { color: #1f5fa8; text-decoration: none; }
+</style></head><body>
+<div class="cover"><div>
+<div class="inst">Tribhuvan University<br>Institute of Engineering, Thapathali Campus</div>
+<div class="kind">Major Project Progress Report</div>
+<div class="title">Wind-Aware Air Quality Forecasting Using Graph Neural Networks and Temporal Learning</div>
+<div class="rule"></div>
+<div class="meta">Kathmandu Valley PM2.5 forecasting at 1, 6, 12 and 24 hours<br>
+Status as of local commit <code>c7cd121</code> (branch <code>feature/wind-dynamic-gat-gru</code>)<br>
+Report date: 16 December 2026</div></div>
+<div class="note"><b>Scope:</b> all results are development-validation results. The held-out test periods
+T1 and T2 have not been accessed, inspected or scored. Proposed work is labelled as proposed.</div>
+</div><div class="toc"><h1 id="contents">Contents</h1><ol><li class="l1"><a href="#about-this-report">About This Report</a><span class="dots"></span><a href="#about-this-report">4</a></li><li class="l1"><a href="#1-research-overview">1. Research Overview</a><span class="dots"></span><a href="#1-research-overview">5</a></li><li class="l2"><a href="#1-1-background-and-motivation">1.1 Background and motivation</a><span class="dots"></span><a href="#1-1-background-and-motivation">5</a></li><li class="l2"><a href="#1-2-why-temporal-and-spatial-structure-matter">1.2 Why temporal and spatial structure matter</a><span class="dots"></span><a href="#1-2-why-temporal-and-spatial-structure-matter">5</a></li><li class="l2"><a href="#1-3-why-wind-may-matter">1.3 Why wind may matter</a><span class="dots"></span><a href="#1-3-why-wind-may-matter">5</a></li><li class="l2"><a href="#1-4-research-problem">1.4 Research problem</a><span class="dots"></span><a href="#1-4-research-problem">5</a></li><li class="l2"><a href="#1-5-objectives">1.5 Objectives</a><span class="dots"></span><a href="#1-5-objectives">6</a></li><li class="l2"><a href="#1-6-research-questions-and-hypotheses">1.6 Research questions and hypotheses</a><span class="dots"></span><a href="#1-6-research-questions-and-hypotheses">6</a></li><li class="l1"><a href="#2-research-methodology-and-data">2. Research Methodology and Data</a><span class="dots"></span><a href="#2-research-methodology-and-data">7</a></li><li class="l2"><a href="#2-1-data-sources-and-collection">2.1 Data sources and collection</a><span class="dots"></span><a href="#2-1-data-sources-and-collection">7</a></li><li class="l2"><a href="#2-2-stations-and-geographic-coverage">2.2 Stations and geographic coverage</a><span class="dots"></span><a href="#2-2-stations-and-geographic-coverage">7</a></li><li class="l2"><a href="#2-3-temporal-coverage-and-the-data-cutoff">2.3 Temporal coverage and the data cutoff</a><span class="dots"></span><a href="#2-3-temporal-coverage-and-the-data-cutoff">7</a></li><li class="l2"><a href="#2-4-cleaning-preprocessing-and-alignment">2.4 Cleaning, preprocessing and alignment</a><span class="dots"></span><a href="#2-4-cleaning-preprocessing-and-alignment">8</a></li><li class="l2"><a href="#2-5-input-features-and-targets">2.5 Input features and targets</a><span class="dots"></span><a href="#2-5-input-features-and-targets">9</a></li><li class="l2"><a href="#2-6-policy-b-station-selection">2.6 Policy-B station selection</a><span class="dots"></span><a href="#2-6-policy-b-station-selection">10</a></li><li class="l2"><a href="#2-7-graph-construction">2.7 Graph construction</a><span class="dots"></span><a href="#2-7-graph-construction">11</a></li><li class="l2"><a href="#2-8-wind-weight-calculation-interpretation-and-assumptions">2.8 Wind weight: calculation, interpretation and assumptions</a><span class="dots"></span><a href="#2-8-wind-weight-calculation-interpretation-and-assumptions">12</a></li><li class="l2"><a href="#2-9-separation-of-training-validation-and-test-data">2.9 Separation of training, validation and test data</a><span class="dots"></span><a href="#2-9-separation-of-training-validation-and-test-data">13</a></li><li class="l1"><a href="#3-implemented-model-architecture">3. Implemented Model Architecture</a><span class="dots"></span><a href="#3-implemented-model-architecture">15</a></li><li class="l2"><a href="#3-1-overall-data-flow">3.1 Overall data flow</a><span class="dots"></span><a href="#3-1-overall-data-flow">15</a></li><li class="l2"><a href="#3-2-graph-attention-component">3.2 Graph attention component</a><span class="dots"></span><a href="#3-2-graph-attention-component">15</a></li><li class="l2"><a href="#3-3-how-wind-enters-the-attention-calculation">3.3 How wind enters the attention calculation</a><span class="dots"></span><a href="#3-3-how-wind-enters-the-attention-calculation">16</a></li><li class="l2"><a href="#3-4-wind-as-an-attention-feature-versus-wind-as-a-message-gate">3.4 Wind as an attention feature versus wind as a message gate</a><span class="dots"></span><a href="#3-4-wind-as-an-attention-feature-versus-wind-as-a-message-gate">16</a></li><li class="l2"><a href="#3-5-temporal-component-and-multi-horizon-heads">3.5 Temporal component and multi-horizon heads</a><span class="dots"></span><a href="#3-5-temporal-component-and-multi-horizon-heads">17</a></li><li class="l2"><a href="#3-6-loss-function-and-training-procedure">3.6 Loss function and training procedure</a><span class="dots"></span><a href="#3-6-loss-function-and-training-procedure">17</a></li><li class="l2"><a href="#3-7-hyperparameter-selection-and-seed-strategy">3.7 Hyperparameter selection and seed strategy</a><span class="dots"></span><a href="#3-7-hyperparameter-selection-and-seed-strategy">17</a></li><li class="l1"><a href="#4-completed-implementation-and-experiments">4. Completed Implementation and Experiments</a><span class="dots"></span><a href="#4-completed-implementation-and-experiments">19</a></li><li class="l2"><a href="#4-1-progress-summary">4.1 Progress summary</a><span class="dots"></span><a href="#4-1-progress-summary">19</a></li><li class="l2"><a href="#4-2-why-three-model-variants">4.2 Why three model variants?</a><span class="dots"></span><a href="#4-2-why-three-model-variants">20</a></li><li class="l2"><a href="#4-3-training-constraints-and-runtime">4.3 Training constraints and runtime</a><span class="dots"></span><a href="#4-3-training-constraints-and-runtime">21</a></li><li class="l2"><a href="#4-4-deviations-from-the-original-proposal-and-plan">4.4 Deviations from the original proposal and plan</a><span class="dots"></span><a href="#4-4-deviations-from-the-original-proposal-and-plan">21</a></li><li class="l1"><a href="#5-experimental-results-and-statistical-analysis">5. Experimental Results and Statistical Analysis</a><span class="dots"></span><a href="#5-experimental-results-and-statistical-analysis">22</a></li><li class="l2"><a href="#5-1-hyperparameter-selection">5.1 Hyperparameter selection</a><span class="dots"></span><a href="#5-1-hyperparameter-selection">22</a></li><li class="l2"><a href="#5-2-individual-seed-performance-fold-3-validation">5.2 Individual-seed performance (fold_3 validation)</a><span class="dots"></span><a href="#5-2-individual-seed-performance-fold-3-validation">23</a></li><li class="l2"><a href="#5-3-ensemble-performance-and-baselines">5.3 Ensemble performance and baselines</a><span class="dots"></span><a href="#5-3-ensemble-performance-and-baselines">25</a></li><li class="l2"><a href="#5-4-paired-comparisons-and-statistical-significance">5.4 Paired comparisons and statistical significance</a><span class="dots"></span><a href="#5-4-paired-comparisons-and-statistical-significance">26</a></li><li class="l2"><a href="#5-5-performance-during-high-pollution">5.5 Performance during high pollution</a><span class="dots"></span><a href="#5-5-performance-during-high-pollution">27</a></li><li class="l2"><a href="#5-6-supporting-figures-wind-dynamic-model">5.6 Supporting figures (wind-dynamic model)</a><span class="dots"></span><a href="#5-6-supporting-figures-wind-dynamic-model">28</a></li><li class="l1"><a href="#6-interpretation-of-findings">6. Interpretation of Findings</a><span class="dots"></span><a href="#6-interpretation-of-findings">30</a></li><li class="l2"><a href="#6-1-h1-does-spatial-learning-on-a-graph-beat-a-plain-gru">6.1 H1: does spatial learning on a graph beat a plain GRU?</a><span class="dots"></span><a href="#6-1-h1-does-spatial-learning-on-a-graph-beat-a-plain-gru">30</a></li><li class="l2"><a href="#6-2-h2-does-wind-dynamic-weighting-beat-a-static-distance-graph">6.2 H2: does wind-dynamic weighting beat a static-distance graph?</a><span class="dots"></span><a href="#6-2-h2-does-wind-dynamic-weighting-beat-a-static-distance-graph">30</a></li><li class="l2"><a href="#6-3-why-do-all-three-models-beat-persistence">6.3 Why do all three models beat persistence?</a><span class="dots"></span><a href="#6-3-why-do-all-three-models-beat-persistence">30</a></li><li class="l2"><a href="#6-4-why-does-no-model-beat-diurnal-persistence-significantly">6.4 Why does no model beat diurnal persistence significantly?</a><span class="dots"></span><a href="#6-4-why-does-no-model-beat-diurnal-persistence-significantly">30</a></li><li class="l2"><a href="#6-5-why-do-the-three-variants-perform-so-similarly">6.5 Why do the three variants perform so similarly?</a><span class="dots"></span><a href="#6-5-why-do-the-three-variants-perform-so-similarly">30</a></li><li class="l2"><a href="#6-6-do-the-models-rely-mainly-on-temporal-pm2-5-history">6.6 Do the models rely mainly on temporal PM2.5 history?</a><span class="dots"></span><a href="#6-6-do-the-models-rely-mainly-on-temporal-pm2-5-history">31</a></li><li class="l2"><a href="#6-7-summary-of-the-hypothesis-tests">6.7 Summary of the hypothesis tests</a><span class="dots"></span><a href="#6-7-summary-of-the-hypothesis-tests">32</a></li><li class="l1"><a href="#7-limitations-and-research-challenges">7. Limitations and Research Challenges</a><span class="dots"></span><a href="#7-limitations-and-research-challenges">33</a></li><li class="l2"><a href="#7-1-confirmed-limitations">7.1 Confirmed limitations</a><span class="dots"></span><a href="#7-1-confirmed-limitations">33</a></li><li class="l2"><a href="#7-2-possible-explanations-needing-further-investigation">7.2 Possible explanations needing further investigation</a><span class="dots"></span><a href="#7-2-possible-explanations-needing-further-investigation">34</a></li><li class="l1"><a href="#8-proposed-future-work-and-architecture-investigation">8. Proposed Future Work and Architecture Investigation</a><span class="dots"></span><a href="#8-proposed-future-work-and-architecture-investigation">35</a></li><li class="l2"><a href="#8-1-the-current-mechanism-and-why-wind-can-be-ignored">8.1 The current mechanism and why wind can be ignored</a><span class="dots"></span><a href="#8-1-the-current-mechanism-and-why-wind-can-be-ignored">35</a></li><li class="l2"><a href="#8-2-proposed-design-wind-gated-advective-message-passing-wag-gru">8.2 Proposed design: wind-gated advective message passing (WAG-GRU)</a><span class="dots"></span><a href="#8-2-proposed-design-wind-gated-advective-message-passing-wag-gru">35</a></li><li class="l2"><a href="#8-3-expected-benefits-and-interpretability">8.3 Expected benefits and interpretability</a><span class="dots"></span><a href="#8-3-expected-benefits-and-interpretability">36</a></li><li class="l2"><a href="#8-4-risks-and-limitations-of-the-proposal">8.4 Risks and limitations of the proposal</a><span class="dots"></span><a href="#8-4-risks-and-limitations-of-the-proposal">36</a></li><li class="l2"><a href="#8-5-open-design-decisions-from-the-design-document">8.5 Open design decisions (from the design document)</a><span class="dots"></span><a href="#8-5-open-design-decisions-from-the-design-document">36</a></li><li class="l2"><a href="#8-6-three-possible-future-directions">8.6 Three possible future directions</a><span class="dots"></span><a href="#8-6-three-possible-future-directions">37</a></li><li class="l1"><a href="#9-remaining-work-and-research-roadmap">9. Remaining Work and Research Roadmap</a><span class="dots"></span><a href="#9-remaining-work-and-research-roadmap">38</a></li><li class="l1"><a href="#10-conclusion">10. Conclusion</a><span class="dots"></span><a href="#10-conclusion">39</a></li><li class="l2"><a href="#what-has-been-implemented">What has been implemented</a><span class="dots"></span><a href="#what-has-been-implemented">39</a></li><li class="l2"><a href="#what-the-experiments-established-development-validation-only">What the experiments established (development validation only)</a><span class="dots"></span><a href="#what-the-experiments-established-development-validation-only">39</a></li><li class="l2"><a href="#what-the-experiments-did-not-establish">What the experiments did not establish</a><span class="dots"></span><a href="#what-the-experiments-did-not-establish">39</a></li><li class="l2"><a href="#main-contribution-and-current-limitations">Main contribution and current limitations</a><span class="dots"></span><a href="#main-contribution-and-current-limitations">39</a></li><li class="l2"><a href="#decisions-required-from-the-project-team">Decisions required from the project team</a><span class="dots"></span><a href="#decisions-required-from-the-project-team">39</a></li><li class="l1"><a href="#references">References</a><span class="dots"></span><a href="#references">40</a></li><li class="l1"><a href="#appendix-a-verification-record">Appendix A. Verification Record</a><span class="dots"></span><a href="#appendix-a-verification-record">41</a></li><li class="l1"><a href="#appendix-b-software-environment">Appendix B. Software Environment</a><span class="dots"></span><a href="#appendix-b-software-environment">42</a></li></ol><p class="lists">The report contains numbered figures (Figure 1.1 to Figure 9.1) and tables (Table 2.1 to Table B.1); each is captioned with its data source.</p></div><h1 id="about-this-report">About This Report</h1>
+<blockquote>
+<p><strong>Scope statement.</strong> This report documents work completed up to local commit <code>c7cd121</code> on branch <code>feature/wind-dynamic-gat-gru</code>, which branches from <code>main</code> at <code>be2352e</code>. <strong>Every result below comes from development data (training and validation).</strong> The held-out test periods T1 and T2 have not been loaded, inspected or scored. No result in this report is a final test-set conclusion.</p>
+</blockquote>
+<p><strong>Status labels used in this report</strong></p>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Completed and verified</strong></td>
+<td>The work is complete, and its numbers were re-derived from saved artifacts during this audit (Appendix A).</td>
+</tr>
+<tr>
+<td><strong>Completed, not independently re-verified</strong></td>
+<td>The work is complete, but its numbers are taken from saved logs or earlier documents and were not recomputed here.</td>
+</tr>
+<tr>
+<td><strong>Proposed</strong></td>
+<td>A design or plan that has not been implemented.</td>
+</tr>
+<tr>
+<td><strong>Not conducted</strong></td>
+<td>Planned work that has not been started.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="1-research-overview">1. Research Overview</h1>
+<h2 id="1-1-background-and-motivation">1.1 Background and motivation</h2>
+<p>Fine particulate matter (PM2.5, particles with an aerodynamic diameter of 2.5 µm or less) is among the air pollutants most strongly linked to respiratory and cardiovascular harm. The Kathmandu Valley is a bowl-shaped basin enclosed by mountains. Emissions from vehicles, brick kilns, biomass and waste burning, and construction dust accumulate there, especially in the dry winter and pre-monsoon months, when nocturnal temperature inversions and weak ventilation limit dispersion.</p>
+<p>Short-range forecasts of PM2.5, from one hour to one day ahead, could support public advisories, the scheduling of outdoor activity, and the evaluation of emission-control measures. A growing network of low-cost sensors, accessible through OpenAQ, now makes station-level forecasting across the valley possible.</p>
+<h2 id="1-2-why-temporal-and-spatial-structure-matter">1.2 Why temporal and spatial structure matter</h2>
+<p>PM2.5 at a station is strongly autocorrelated. It follows daily cycles driven by traffic, cooking and the boundary-layer height, and it changes slowly over synoptic periods. A temporal model that reads a station's recent history therefore captures much of the predictable variation.</p>
+<p>Stations are also physically connected. They share regional pollution episodes, and pollution emitted near one station may be carried towards another. Graph neural networks (GNNs) represent stations as nodes and their relationships as edges, so a model can, in principle, combine a station's own history with information from its neighbours.</p>
+<h2 id="1-3-why-wind-may-matter">1.3 Why wind may matter</h2>
+<p>The direction and speed of transport between two stations depend on the wind. Air moving from station <em>j</em> towards station <em>i</em> could carry <em>j</em>'s pollution signal to <em>i</em>; air moving the other way should not. A <strong>wind-aware graph</strong> makes the strength of each directed edge depend on the current wind.</p>
+<p>This is a physically motivated hypothesis, not an established result for this dataset. Whether wind-aware edges improve forecasts here depends on two things:</p>
+<ul>
+<li>the spatial and temporal resolution of the available wind data;</li>
+<li>whether the signal carried by transport at the scale of the station network (a few kilometres) is large enough to be learned.</li>
+</ul>
+<p><strong>This report does not assume that the wind-aware architecture is superior. Testing that assumption is the purpose of the study.</strong></p>
+<h2 id="1-4-research-problem">1.4 Research problem</h2>
+<p>The study asks whether combining temporal learning with spatial message passing over a wind-conditioned station graph improves short-range PM2.5 forecasts, compared with simpler temporal models and naive baselines, under a leakage-safe, pre-registered evaluation protocol.</p>
+<h2 id="1-5-objectives">1.5 Objectives</h2>
+<ol>
+<li>Build a reproducible, leakage-tested pipeline from the raw OpenAQ and Open-Meteo data to a multi-station, multi-horizon graph dataset for the Kathmandu Valley. The pipeline enforces a fixed data cutoff.</li>
+<li>Implement a wind-dynamic graph attention network combined with a gated recurrent unit (GAT-GRU) that forecasts PM2.5 at 1, 6, 12 and 24 hours ahead, with 6 hours as the primary horizon.</li>
+<li>Compare it under matched conditions with a static-distance GAT-GRU and a matched-backbone GRU that uses no graph, together with the persistence and diurnal-persistence baselines.</li>
+<li>Use statistical procedures that separate real differences from noise: a paired block bootstrap and the Holm correction.</li>
+<li>Identify the limitations and decide on the next research stage on the basis of evidence.</li>
+</ol>
+<h2 id="1-6-research-questions-and-hypotheses">1.6 Research questions and hypotheses</h2>
+<p>The hypotheses were fixed in the protocol (<code>docs/protocol_gat_gru.md</code>) before any model was trained.</p>
+<ul>
+<li><strong>H1 (graph learning).</strong> The static-distance GAT-GRU has a lower 6-hour pooled RMSE than the matched no-graph GRU.</li>
+<li><strong>H2 (dynamic wind).</strong> The wind-dynamic GAT-GRU has a lower 6-hour pooled RMSE than the static-distance GAT-GRU.</li>
+<li><strong>Context.</strong> Each model is also compared with persistence and diurnal persistence.</li>
+</ul>
+<p><strong>Formal decision rule.</strong> This rule applies only to the frozen test evaluation.</p>
+<ul>
+<li>A hypothesis is supported only if the 95% paired block-bootstrap confidence interval of the RMSE difference excludes zero, in favour of the more complex model, on <strong>both</strong> test periods T1 and T2.</li>
+<li>The Holm correction is applied across H1 and H2.</li>
+<li>If T1 and T2 disagree, the result is <em>inconclusive</em>.</li>
+</ul>
+<p><strong>Validation results in this report are descriptive and cannot by themselves confirm or reject H1 or H2.</strong></p>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig01_research_workflow.png" alt=""><figcaption>Figure 1.1. Research workflow. Green steps are completed and verified on development data. The amber step (protocol freeze, then a single scoring of T1 and T2) has not started.</figcaption></figure>
+<hr />
+<h1 id="2-research-methodology-and-data">2. Research Methodology and Data</h1>
+<h2 id="2-1-data-sources-and-collection">2.1 Data sources and collection</h2>
+<p class="tcap"><strong>Table 2.1. Data sources</strong></p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Content</th>
+<th>Access in this study</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAQ v3, <code>/sensors/{id}/hours</code></td>
+<td>Hourly PM2.5, labelled at the end of each interval</td>
+<td>Re-downloaded on 2026-12-14 for 56 sensors with a request cap at the cutoff. <strong>Completed and verified (logs).</strong></td>
+</tr>
+<tr>
+<td>Open-Meteo historical archive</td>
+<td>Hourly temperature (2 m), relative humidity (2 m), dew point (2 m), surface pressure, wind speed (10 m), wind direction (10 m), precipitation, for 54 locations</td>
+<td>Raw files copied from the earlier project download, not re-downloaded in this phase. Rows after the cutoff are removed during the merge. <strong>Completed, not independently re-verified (download date of the original files not recorded here).</strong></td>
+</tr>
+<tr>
+<td>Station registry <code>data/metadata/stations_metadata.csv</code></td>
+<td>56 PM2.5 sensors with coordinates</td>
+<td>Reused unchanged (SHA-256 <code>92d0ff02…a7c</code>). Station discovery was not re-run.</td>
+</tr>
+</tbody>
+</table>
+<p>The OpenAQ download completed for all <strong>56/56 sensors</strong>. It produced <strong>114 station-year files</strong>, with <strong>0 failures</strong> and <strong>304,520 raw rows</strong>. The last interval requested ended at <strong>2026-07-11 23:00 Nepal time (17:15 UTC)</strong> (<code>logs/02b_download.log</code>, <code>logs/pipeline_data.log</code>).</p>
+<h2 id="2-2-stations-and-geographic-coverage">2.2 Stations and geographic coverage</h2>
+<p>The registry holds 56 sensors located across the Kathmandu Valley, at roughly 27.61–27.76 °N and 85.27–85.38 °E for the graph cohort (Figure 2.3). Several sensors share a single weather grid location, so 54 weather locations serve the 56 sensors.</p>
+<h2 id="2-3-temporal-coverage-and-the-data-cutoff">2.3 Temporal coverage and the data cutoff</h2>
+<p><strong>A data cutoff of 2026-07-11 23:00 Nepal time (UTC+5:45) is enforced in code</strong> (<code>scripts/config.py: DATA_CUTOFF_LOCAL</code>). It is applied at four points:</p>
+<ol>
+<li>the OpenAQ request cap;</li>
+<li>the weather download cap;</li>
+<li>truncation of the canonical PM2.5 layer;</li>
+<li>truncation during the merge.</li>
+</ol>
+<p>Observations after the cutoff are never used, even where local files contain them.</p>
+<p><strong>Development era.</strong> The modelling dataset covers <strong>2025-11-26 15:00 to 2026-06-07 19:00 (4,637 hourly timestamps)</strong>.</p>
+<p><strong>Test periods.</strong></p>
+<ul>
+<li><strong>T1 = 2026-06-07 20:00 → 2026-07-11 22:00.</strong> These are the frozen Policy-B test hours. They are physically excluded from the model arrays: the last timestamp in the arrays is 2026-06-07 19:00 (verified).</li>
+<li><strong>T2 = 2026-07-12 → late November 2026.</strong> These data have not been downloaded.</li>
+</ul>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig07_time_protocol.png" alt=""><figcaption>Figure 2.1. Time protocol: three expanding-window development folds with 818-hour validation blocks; fold_3 is exactly the frozen Policy-B train/validation split. T1 is untouched and T2 has not been downloaded.</figcaption></figure>
+<h2 id="2-4-cleaning-preprocessing-and-alignment">2.4 Cleaning, preprocessing and alignment</h2>
+<p class="tcap"><strong>Table 2.2. Preprocessing stages and verified counts</strong> (source: <code>logs/pipeline_data.log</code>; all 12 stages completed successfully)</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Canonical hourly PM2.5 (interval end, local clock hour)</td>
+<td>232,819 rows; 71,701 non-clock-hour raw rows dropped; 0 duplicate timestamps; 0 invalid intervals; 23,837 missing PM2.5 values; 208,982 valid PM2.5 values</td>
+</tr>
+<tr>
+<td>Weather profile</td>
+<td>54 locations, 324 files, 2,623,776 rows</td>
+</tr>
+<tr>
+<td>Merge (AQ + weather on the local hourly clock)</td>
+<td>56 datasets × 48,432 hourly rows; truncated at the cutoff</td>
+</tr>
+<tr>
+<td>Trim and timestamp validation</td>
+<td>56 stations, 0 invalid gaps</td>
+</tr>
+<tr>
+<td>Temporal feature validation</td>
+<td>Lag and rolling features 100% exact (for example, lag-1: 445,506/445,506)</td>
+</tr>
+<tr>
+<td>Wind-component validation</td>
+<td>56 files, 445,562 rows; maximum error of the u/v magnitude 3.6 × 10⁻¹⁵</td>
+</tr>
+<tr>
+<td>Dataset preparation</td>
+<td>53 prepared datasets</td>
+</tr>
+<tr>
+<td>Station-level split</td>
+<td>51 model-usable datasets</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Exclusions.</strong> Five of the 56 sensors were excluded from the 51 model-usable datasets:</p>
+<ul>
+<li><strong>No prepared rows:</strong> Kathmandu University sensors 15286975 and 15286980, and Pulchowk (SC-15).</li>
+<li><strong>Fewer than 100 prepared rows:</strong> Kathmandu University sensor 15286458 (2 rows) and Tarakeswor (SC-15) (19 rows).</li>
+</ul>
+<p><strong>Comparison with the August 2026 dataset.</strong> The canonical layer has 232,819 rows here against 251,964 in the August 2026 dataset. The difference is consistent with the rows after the cutoff that the earlier download contained. The later counts (missing PM2.5, merged and split rows) matched the August dataset exactly in the earlier comparison. <em>That comparison was made before this report and was not repeated here.</em></p>
+<p><strong>Quality rules applied in the GNN dataset.</strong> These rules are causal (each flag uses only data at or before its own time) and data-independent (nothing is fitted). Flagged PM2.5 values are set to missing.</p>
+<ul>
+<li>A value outside [0, 1000] µg/m³ is flagged. <strong>0 values were flagged.</strong></li>
+<li>A value that ends a run of 6 or more identical consecutive hourly readings is flagged as a stuck sensor. <strong>3 values were flagged.</strong></li>
+</ul>
+<p><strong>Missing values.</strong> In the development arrays, PM2.5 is observed for <strong>51.9% of node-hours</strong>. Wind is observed for <strong>100%</strong> of node-hours in the development era.</p>
+<ul>
+<li>Missing inputs are set to 0 after scaling.</li>
+<li>A binary <em>observed</em> flag per feature tells the model which values are real.</li>
+<li>Target nodes must have complete PM2.5 inputs in their 24-hour window.</li>
+</ul>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig02_data_pipeline.png" alt=""><figcaption>Figure 2.2. Data preparation pipeline with verified counts. The cutoff is enforced in the download, the canonical layer and the merge.</figcaption></figure>
+<h2 id="2-5-input-features-and-targets">2.5 Input features and targets</h2>
+<p><strong>Inputs.</strong> Each node and hour has <strong>11 input features</strong> (Table 2.3).</p>
+<p class="tcap"><strong>Table 2.3. Input features per node and hour</strong></p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Features</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pollution</td>
+<td>PM2.5</td>
+</tr>
+<tr>
+<td>Calendar</td>
+<td>hour of day (sine, cosine), month (sine, cosine)</td>
+</tr>
+<tr>
+<td>Weather</td>
+<td>temperature, relative humidity, surface pressure, dew point</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>u and v components</td>
+</tr>
+</tbody>
+</table>
+<p>Each feature also has an observed flag, so the model receives <strong>22 input channels</strong>. The development array has shape <strong>4,637 hours × 41 nodes × 11 features</strong> (verified).</p>
+<p><strong>Input window and horizons.</strong> The model reads the 24 hours <em>t</em>−23 … <em>t</em> and forecasts at <strong>h = 1, 6, 12 and 24 hours</strong>. The 6-hour horizon is primary.</p>
+<p><strong>Residual target.</strong> The network predicts the change from the current value, not the absolute concentration:</p>
+<p>r<sub>h</sub>(t) = PM2.5(t+h) − PM2.5(t)</p>
+<p><strong>Reconstruction.</strong> The absolute forecast is rebuilt as</p>
+<p>PM2.5̂(t+h) = PM2.5(t) + r̂<sub>h</sub>(t)</p>
+<p>All metrics are computed on absolute PM2.5 in µg/m³.</p>
+<p><strong>Why a residual target?</strong> It removes the station's current level, which a temporal model would otherwise have to reproduce. It makes persistence the natural zero point (r̂ = 0). The earlier residual LSTM experiment on <code>main</code> used the same formulation.</p>
+<p><strong>When a (node, h) pair is a valid target.</strong> All of the following must hold:</p>
+<ul>
+<li>the node is supervised;</li>
+<li>its 24-hour input window is complete;</li>
+<li>PM2.5(t) and PM2.5(t+h) both exist after the quality rules;</li>
+<li>t+h lies in the same split as the window.</li>
+</ul>
+<p><strong>Masks.</strong> Each horizon has its own target mask, and each horizon is scored on its own mask.</p>
+<h2 id="2-6-policy-b-station-selection">2.6 Policy-B station selection</h2>
+<p>The pipeline on <code>main</code> (graph stages 01–07, 25 and 26) defined the station cohort. This phase reproduced it.</p>
+<ol>
+<li><strong>Registry:</strong> 56 sensors.</li>
+<li><strong>Model-usable:</strong> 51 sensors.</li>
+<li><strong>Policy-B core network:</strong> <strong>41 context nodes</strong>. These are the nodes deployed within the earliest part of the timeline, giving a common era that starts on 2025-11-26 15:00.</li>
+<li><strong>Supervised nodes:</strong> <strong>39</strong> of the 41. <em>Dhathutole, Handigaun</em> and <em>Phora Durbar Kathman</em> have no training targets. They provide context, meaning their inputs pass messages, but they are never scored.</li>
+</ol>
+<p>The frozen protocol stage (<code>26_freeze_policy_b_graph_protocol.py</code>) reported the h = 1 counts in Table 2.4.</p>
+<p class="tcap"><strong>Table 2.4. Frozen Policy-B window and target counts (h = 1)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Split</th>
+<th>Windows</th>
+<th>Supervised targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Train</td>
+<td>3,691</td>
+<td>73,662</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>718</td>
+<td>4,766</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>795</td>
+<td>14,542</td>
+</tr>
+</tbody>
+</table>
+<p>These test-split numbers are <strong>counts printed by the stage only</strong>. No test observation was inspected.</p>
+<p><strong>Why the multi-horizon builder's counts differ slightly.</strong> It reports 3,697 / 721 windows and 4,763 h = 1 validation targets, for two documented reasons:</p>
+<ul>
+<li>it accepts a window if <em>any</em> horizon has a target;</li>
+<li>the stuck-sensor rule removed 3 values.</li>
+</ul>
+<h2 id="2-7-graph-construction">2.7 Graph construction</h2>
+<p class="tcap"><strong>Table 2.5. Policy-B graph properties (development era)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Verified value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nodes (context / supervised)</td>
+<td>41 / 39</td>
+</tr>
+<tr>
+<td>Directed candidate edges</td>
+<td><strong>204</strong> (102 undirected pairs). K = 5 nearest neighbours computed on the 56-node registry (376 directed edges), then restricted to the Policy-B nodes.</td>
+</tr>
+<tr>
+<td>Self-loops (added in the model, attribute 1.0)</td>
+<td>41</td>
+</tr>
+<tr>
+<td>In-degree, minimum / median / maximum</td>
+<td>3 / 5 / 7</td>
+</tr>
+<tr>
+<td>Isolated nodes</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Weakly / strongly connected components</td>
+<td>1 / 1</td>
+</tr>
+<tr>
+<td>Edge length, minimum / median / maximum</td>
+<td>0.30 / 2.19 / 5.01 km</td>
+</tr>
+<tr>
+<td>Distance scale λ (median candidate distance)</td>
+<td>1.93 km</td>
+</tr>
+<tr>
+<td>Edge-hours with both endpoints valid (development era)</td>
+<td>33.6%</td>
+</tr>
+<tr>
+<td>Valid edge-hours with an active wind weight (&gt; 0)</td>
+<td>48.3%</td>
+</tr>
+<tr>
+<td>Mean wind weight on active edges</td>
+<td>0.106</td>
+</tr>
+<tr>
+<td>Valid node-hours with no active incoming wind edge</td>
+<td>19.7%</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig03_graph_map.png" alt=""><figcaption>Figure 2.3. Policy-B graph: 41 nodes (39 supervised in blue, 2 context-only as orange squares) and 204 directed candidate edges.</figcaption></figure>
+<h2 id="2-8-wind-weight-calculation-interpretation-and-assumptions">2.8 Wind weight: calculation, interpretation and assumptions</h2>
+<p>For a directed edge <em>j → i</em> at hour <em>t</em>, graph stage 05 computes a weight from the wind at the <strong>source</strong> station <em>j</em>:</p>
+<p>w<sub>ji</sub>(t) = max(0, cos δ) · 𝟙[δ &lt; 90°] · v / (v + 5 km/h) · exp(−d<sub>ji</sub> / λ)</p>
+<p class="tcap"><strong>Table 2.6. Symbols in the wind-weight formula</strong></p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>δ</td>
+<td>Angle between the wind's <em>transport</em> direction (the reported "from" direction + 180°) and the bearing from <em>j</em> to <em>i</em></td>
+</tr>
+<tr>
+<td>v</td>
+<td>The 10 m wind speed at <em>j</em></td>
+</tr>
+<tr>
+<td>d<sub>ji</sub></td>
+<td>The edge length</td>
+</tr>
+<tr>
+<td>λ</td>
+<td>1.93 km</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Special cases.</strong> The weight is set to 0 when the wind is calm (v &lt; 0.5 km/h) or missing. Only wind at or before <em>t</em> is used; future wind is never used.</p>
+<p><strong>Physical interpretation.</strong> The weight is large when the wind blows from <em>j</em> towards <em>i</em>, when the wind is strong, and when the stations are close together. It is exactly zero when the wind blows away from <em>i</em>.</p>
+<p><strong>Assumptions.</strong></p>
+<ul>
+<li>Straight-line transport between stations.</li>
+<li>The wind at the source station is representative of the whole edge.</li>
+<li>No travel-time lag is modelled within the hour.</li>
+<li>The Open-Meteo reanalysis wind represents station-scale flow.</li>
+</ul>
+<p>The static-distance variant uses exp(−d<sub>ji</sub>/λ). This value is symmetric and constant in time.</p>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig04_wind_weight_factors.png" alt=""><figcaption>Figure 2.4. The three factors of the wind weight, using the implemented constants. The ticks on the right-hand panel mark the 204 Policy-B edges. The grey band in the centre panel marks the calm threshold (0.5 km/h).</figcaption></figure>
+<h2 id="2-9-separation-of-training-validation-and-test-data">2.9 Separation of training, validation and test data</h2>
+<p><strong>Development folds.</strong> Model selection uses three expanding-window folds inside the development era (Table 2.7). Each validation block is 818 hours long. Fold_3 is exactly the frozen Policy-B train/validation split, and it is used to train and evaluate the final five-seed models.</p>
+<p class="tcap"><strong>Table 2.7. Development folds and target counts</strong> (verified from <code>split_specs.csv</code> and <code>dataset_summary.csv</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Fold</th>
+<th>Training period</th>
+<th>Validation period</th>
+<th>Train windows</th>
+<th>Validation windows</th>
+<th>Validation targets, h = 6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fold_1</td>
+<td>2025-11-26 15:00 → 2026-02-25 13:00 (2,183 h)</td>
+<td>2026-02-25 14:00 → 2026-03-31 15:00</td>
+<td>2,097</td>
+<td>794</td>
+<td>14,478</td>
+</tr>
+<tr>
+<td>fold_2</td>
+<td>→ 2026-03-31 15:00 (3,001 h)</td>
+<td>2026-03-31 16:00 → 2026-05-04 17:00</td>
+<td>2,915</td>
+<td>758</td>
+<td>10,526</td>
+</tr>
+<tr>
+<td>fold_3</td>
+<td>→ 2026-05-04 17:00 (3,819 h)</td>
+<td>2026-05-04 18:00 → 2026-06-07 19:00</td>
+<td>3,697</td>
+<td>721</td>
+<td>4,453</td>
+</tr>
+</tbody>
+</table>
+<p class="tcap"><strong>Table 2.8. Fold_3 validation targets by horizon</strong></p>
+<table>
+<thead>
+<tr>
+<th>Horizon</th>
+<th>Targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>h = 1</td>
+<td>4,763</td>
+</tr>
+<tr>
+<td>h = 6</td>
+<td>4,453</td>
+</tr>
+<tr>
+<td>h = 12</td>
+<td>4,124</td>
+</tr>
+<tr>
+<td>h = 24</td>
+<td>3,495</td>
+</tr>
+</tbody>
+</table>
+<p>At h = 6, 36 of the 39 supervised nodes have at least one validation target.</p>
+<p><strong>Leakage safeguards</strong> (verified):</p>
+<ul>
+<li>Scalers are fitted only on the training timestamps of each fold.</li>
+<li>No input window or target crosses a split boundary.</li>
+<li>The T1 period is absent from the arrays.</li>
+<li>The dataset builder runs <strong>28 automated checks, all passing</strong>.</li>
+<li>A suite of <strong>16 unit tests passes</strong> (Section 4.1).</li>
+</ul>
+<p><strong>Development data versus test data.</strong> All numbers in Chapters 5 and 6 come from fold_3 <strong>validation</strong> data, which were also used for early stopping (Section 7.1). T1 and T2 are reserved for a single, final scoring after the protocol is frozen.</p>
+<hr />
+<h1 id="3-implemented-model-architecture">3. Implemented Model Architecture</h1>
+<p>This chapter describes the code as implemented in <code>scripts/gnn/model.py</code>. It does not describe an idealised version.</p>
+<h2 id="3-1-overall-data-flow">3.1 Overall data flow</h2>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig05_architecture.png" alt=""><figcaption>Figure 3.1. The implemented GAT-GRU. The three variants differ only in the edge attribute fed to the spatial block, or, for the no-graph variant, in removing that block.</figcaption></figure>
+<p class="tcap"><strong>Table 3.1. Tensor shapes for one batch</strong> (B = 32 samples)</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input features and observed flags</td>
+<td>(B, 24, 41, 22)</td>
+</tr>
+<tr>
+<td>Edge attribute and edge validity mask</td>
+<td>(B, 24, 204) each</td>
+</tr>
+<tr>
+<td>After the input projection</td>
+<td>(B, 24, 41, 64)</td>
+</tr>
+<tr>
+<td>After the spatial block</td>
+<td>(B, 24, 41, 64)</td>
+</tr>
+<tr>
+<td>GRU input (each node treated as a sequence)</td>
+<td>(B × 41, 24, 64)</td>
+</tr>
+<tr>
+<td>Final hidden state</td>
+<td>(B × 41, 64)</td>
+</tr>
+<tr>
+<td>Output (scaled residuals for h = 1, 6, 12, 24)</td>
+<td>(B, 41, 4)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-2-graph-attention-component">3.2 Graph attention component</h2>
+<p>The spatial block is a GATv2-style attention layer with an edge-attribute term. It is implemented densely in pure PyTorch, which is practical for 41 nodes. It was verified against a reference loop over each node's incoming edges, with a maximum difference of 1.2 × 10⁻⁷.</p>
+<p>At each hour, for node <em>i</em> and incoming edge <em>j → i</em> (including the self-loop), with 4 heads:</p>
+<p><strong>Attention logit.</strong></p>
+<p>e<sub>ji</sub> = a<sup>T</sup> · LeakyReLU( W<sub>s</sub> h<sub>j</sub> + W<sub>d</sub> h<sub>i</sub> + W<sub>e</sub> · attr<sub>ji</sub>(t) )</p>
+<p><strong>Masking and normalisation.</strong></p>
+<ul>
+<li>e<sub>ji</sub> = −∞ if either endpoint lacks valid inputs at that hour.</li>
+<li>α<sub>ji</sub> = softmax over <em>j</em> of e<sub>ji</sub>, taken over the valid incoming edges and the self-loop.</li>
+</ul>
+<p><strong>Aggregation and update.</strong></p>
+<p>h′<sub>i</sub> = W<sub>o</sub> Σ<sub>j</sub> α<sub>ji</sub> W<sub>s</sub> h<sub>j</sub></p>
+<p>h<sub>i</sub> ← LayerNorm( h<sub>i</sub> + Dropout( ELU( h′<sub>i</sub> ) ) )</p>
+<p>The same weights are used for all 24 hours. Attention dropout is disabled. Feature dropout (0.1) is applied after the block and before the output heads.</p>
+<h2 id="3-3-how-wind-enters-the-attention-calculation">3.3 How wind enters the attention calculation</h2>
+<p>In the wind-dynamic variant, attr<sub>ji</sub>(t) = w<sub>ji</sub>(t). The self-loop attribute is fixed at 1.0. <strong>The wind weight enters in exactly one place:</strong> as the rank-1 additive term W<sub>e</sub> · w inside the attention logit.</p>
+<p>In the static variant, attr<sub>ji</sub> = exp(−d<sub>ji</sub>/λ). The no-graph variant removes the attention branch entirely and keeps h ← LayerNorm(h).</p>
+<h2 id="3-4-wind-as-an-attention-feature-versus-wind-as-a-message-gate">3.4 Wind as an attention feature versus wind as a message gate</h2>
+<p>The distinction matters for interpreting the results.</p>
+<p><strong>Implemented: wind as an attention feature.</strong></p>
+<ul>
+<li>The wind weight can change <em>how attention is shared</em> among a node's valid neighbours.</li>
+<li>It <strong>never removes a message</strong>. An edge whose wind weight is 0 (wind blowing away from the target) still carries information.</li>
+<li>Because the attention coefficients sum to 1, stronger wind cannot increase the <em>total</em> amount of neighbour information arriving at a node.</li>
+<li>The network can learn W<sub>e</sub> ≈ 0 and ignore wind at no cost.</li>
+</ul>
+<p><strong>Not implemented: wind as a gate.</strong> A gated design would multiply each message by w<sub>ji</sub>(t), so a zero weight forces a zero message and the model is structurally required to respect wind. This alternative is discussed in Chapter 8 as a <strong>proposal only</strong>.</p>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig06_feature_vs_gate.png" alt=""><figcaption>Figure 3.2. Wind as an attention feature (implemented) compared with wind as a message gate (proposed, not implemented).</figcaption></figure>
+<h2 id="3-5-temporal-component-and-multi-horizon-heads">3.5 Temporal component and multi-horizon heads</h2>
+<p>A single-layer GRU with 64 hidden units processes each node's 24 spatially-mixed vectors. The node's own history is the input sequence; neighbours' hidden states are not exchanged between time steps. The final hidden state passes through dropout and a Linear(64 → 4) head, giving one scaled residual per horizon.</p>
+<h2 id="3-6-loss-function-and-training-procedure">3.6 Loss function and training procedure</h2>
+<p><strong>Loss.</strong> Masked mean squared error on scaled residuals. Each horizon's loss is averaged over its valid targets, and the four horizons are weighted equally.</p>
+<p><strong>Scaling.</strong></p>
+<ul>
+<li>The inputs use a NaN-aware StandardScaler fitted on the training timestamps of the fold, pooled across nodes.</li>
+<li>Each horizon's residual target has its own scaler, also fitted on training data only.</li>
+</ul>
+<p><strong>Optimisation.</strong></p>
+<ul>
+<li>Adam, weight decay 1 × 10⁻⁵, gradient clipping at 1.0, batch size 32.</li>
+<li>At most 40 epochs.</li>
+<li>Early stopping with patience 6 on the <strong>6-hour validation RMSE of absolute PM2.5</strong>; the best weights are restored.</li>
+</ul>
+<p><strong>Determinism.</strong></p>
+<ul>
+<li>All random sources are seeded, including the DataLoader shuffle.</li>
+<li>Each model's seed-0 final run reproduced its seed-0 selection run on fold_3 exactly: wind 11.169, static 11.167, no-graph 11.163 µg/m³.</li>
+</ul>
+<p><strong>Parameters.</strong> 39,364 for both GAT variants; 26,820 for the no-graph GRU.</p>
+<h2 id="3-7-hyperparameter-selection-and-seed-strategy">3.7 Hyperparameter selection and seed strategy</h2>
+<p><strong>Grid.</strong> The same 2 × 2 grid was used for every variant (Table 3.2).</p>
+<p class="tcap"><strong>Table 3.2. Hyperparameter grid</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>d = hidden size</td>
+<td>{32, 64}</td>
+</tr>
+<tr>
+<td>Learning rate</td>
+<td>{1 × 10⁻³, 3 × 10⁻⁴}</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>Attention heads</td>
+<td>4</td>
+</tr>
+<tr>
+<td>GRU layers</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Selection.</strong> Each configuration was trained once (seed 0) on each of the three development folds. The configuration with the lowest <strong>mean 6-hour validation RMSE across the folds</strong> was selected. That gives 4 configurations × 3 folds = 12 runs per variant.</p>
+<p><strong>Final models.</strong> The selected configuration was trained with <strong>five seeds (0–4) on fold_3</strong>. Results are reported per seed and for the <strong>seed ensemble</strong>, which is the mean prediction of the five seeds.</p>
+<hr />
+<h1 id="4-completed-implementation-and-experiments">4. Completed Implementation and Experiments</h1>
+<h2 id="4-1-progress-summary">4.1 Progress summary</h2>
+<p class="tcap"><strong>Table 4.1. Component status</strong></p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Status</th>
+<th>Verified evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data collection (OpenAQ, cutoff-limited)</td>
+<td>Completed and verified</td>
+<td><code>logs/02b_download.log</code>: 114 files, 0 failed, last interval 2026-07-11 23:00 local</td>
+</tr>
+<tr>
+<td>Weather data</td>
+<td>Completed, not independently re-verified</td>
+<td>54 locations, 324 files reused from the earlier download; truncated at the cutoff during the merge</td>
+</tr>
+<tr>
+<td>Preprocessing (12 stages)</td>
+<td>Completed and verified</td>
+<td><code>logs/pipeline_data.log</code>; counts in Table 2.2</td>
+</tr>
+<tr>
+<td>Graph construction (stages 01–07, 25, 26)</td>
+<td>Completed and verified</td>
+<td><code>logs/pipeline_graph.log</code>; <code>results/gat_gru/diagnostics/graph_summary.json</code></td>
+</tr>
+<tr>
+<td>Multi-horizon dataset generation</td>
+<td>Completed and verified</td>
+<td><code>dataset_validation.csv</code>: 28/28 checks passed; shape 4,637 × 41 × 11</td>
+</tr>
+<tr>
+<td>Automated tests (synthetic and built-data)</td>
+<td>Completed and verified</td>
+<td>16/16 tests pass, re-run 2026-12-16 (<code>tests/test_gat_gru.py</code>, <code>tests/test_gat_gru_stats.py</code>)</td>
+</tr>
+<tr>
+<td>Wind-dynamic hyperparameter tuning</td>
+<td>Completed and verified</td>
+<td>12/12 <code>result.json</code> files; selected d64, lr 3 × 10⁻⁴</td>
+</tr>
+<tr>
+<td>Wind-dynamic five-seed training</td>
+<td>Completed and verified</td>
+<td>5/5 results with checkpoints (<code>model.pt</code>) and predictions</td>
+</tr>
+<tr>
+<td>Static-distance hyperparameter tuning</td>
+<td>Completed and verified</td>
+<td>12/12; selected d64, lr 3 × 10⁻⁴</td>
+</tr>
+<tr>
+<td>Static-distance five-seed training</td>
+<td>Completed and verified</td>
+<td>5/5 with checkpoints. Interrupted once (paused at the user's request) and restarted from scratch</td>
+</tr>
+<tr>
+<td>No-graph tuning</td>
+<td>Completed and verified</td>
+<td>12/12; selected d64, lr 1 × 10⁻³</td>
+</tr>
+<tr>
+<td>No-graph five-seed training</td>
+<td>Completed and verified</td>
+<td>5/5 with checkpoints</td>
+</tr>
+<tr>
+<td>Paired statistical evaluation</td>
+<td>Completed and verified</td>
+<td><code>validation_paired_comparisons.csv</code>; metrics recomputed independently in this audit</td>
+</tr>
+<tr>
+<td>Edge-sensitivity diagnostic (inference only)</td>
+<td>Completed and verified</td>
+<td>Re-run 2026-12-16; output identical to the original run</td>
+</tr>
+<tr>
+<td>Advection-signal analysis (training data only)</td>
+<td>Completed and verified</td>
+<td>Re-run 2026-12-16; output identical to the original run</td>
+</tr>
+<tr>
+<td>Architecture redesign (wind-gated message passing)</td>
+<td><strong>Proposed, not implemented</strong></td>
+<td><code>docs/stage2_wind_message_passing_design.md</code></td>
+</tr>
+<tr>
+<td>RF / XGB baselines on the same masks</td>
+<td><strong>Not conducted</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Correlation-edge secondary experiment</td>
+<td><strong>Not conducted</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>IDW virtual-node (leave-one-station-out) experiment</td>
+<td><strong>Not conducted</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Explainability (attention / SHAP) and dashboard</td>
+<td><strong>Not conducted</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>T1 / T2 final evaluation</td>
+<td><strong>Not conducted (by design)</strong></td>
+<td>Requires a frozen protocol. T1 is excluded from the arrays; T2 has not been downloaded</td>
+</tr>
+</tbody>
+</table>
+<p>The unit tests cover:</p>
+<ul>
+<li>causal quality rules</li>
+<li>windows never crossing splits</li>
+<li>exact labels and the fold_3 boundary</li>
+<li>scalers fitted on training data only</li>
+<li>no future leakage in any of the three modes</li>
+<li>edge attributes that depend on the mode</li>
+<li>variants that share the backbone</li>
+<li>invalid edges carrying no message</li>
+<li>seed reproducibility</li>
+<li>built-dataset validation</li>
+<li>the cutoff and the exclusion of T1</li>
+<li>Holm and bootstrap correctness</li>
+</ul>
+<p>Two of these tests use only synthetic data. The others use the built development dataset.</p>
+<h2 id="4-2-why-three-model-variants">4.2 Why three model variants?</h2>
+<p>The three neural models form a <strong>controlled ablation</strong>. They share:</p>
+<ul>
+<li>the inputs and masks</li>
+<li>the residual target</li>
+<li>the scalers</li>
+<li>the GRU backbone</li>
+<li>the output heads</li>
+<li>the loss</li>
+<li>the tuning grid and budget</li>
+<li>the folds and seeds</li>
+</ul>
+<p class="tcap"><strong>Table 4.2. The three model variants</strong></p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Spatial block</th>
+<th>Question it isolates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind-dynamic GAT-GRU (primary)</td>
+<td>Attention with the edge attribute w<sub>ji</sub>(t)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Static-distance GAT-GRU</td>
+<td>The same attention with the attribute exp(−d/λ)</td>
+<td>Wind vs distance (H2)</td>
+</tr>
+<tr>
+<td>No-graph GRU (matched backbone)</td>
+<td>Attention branch removed</td>
+<td>Graph vs no graph (H1)</td>
+</tr>
+</tbody>
+</table>
+<p>Persistence (r̂ = 0) and diurnal persistence (PM2.5̂(t+h) = PM2.5(t+h−24)) are scored on exactly the same validation rows. They answer a further question: <em>does the model beat simple rules at all?</em> At h = 24 the two baselines are the same forecast by definition.</p>
+<h2 id="4-3-training-constraints-and-runtime">4.3 Training constraints and runtime</h2>
+<p><strong>Hardware.</strong> All training ran on CPU: PyTorch 2.12.1+cpu on an 8-core Windows laptop with 11.8 GB of RAM. The machine has an NVIDIA MX350 GPU, but the installed PyTorch build has no CUDA support.</p>
+<p><strong>Memory incident.</strong> One run with 5–6 parallel processes was stopped by the host for low memory. Later runs used 2–3 workers, and RAM was logged throughout (<code>logs/ram_monitor*.csv</code>).</p>
+<p><strong>Training time.</strong> Table 4.3 gives the summed training time of the selection runs.</p>
+<p class="tcap"><strong>Table 4.3. Summed training time of the 12 selection runs per variant</strong></p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Hours</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind-dynamic</td>
+<td>7.9</td>
+</tr>
+<tr>
+<td>Static-distance</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td>No-graph</td>
+<td>1.8</td>
+</tr>
+</tbody>
+</table>
+<p>Runs were executed in parallel, so wall-clock time was shorter. Final-seed runtimes are not comparable between variants, because they ran with different numbers of workers.</p>
+<p><strong>Training never reached the epoch cap.</strong> The longest run of any kind lasted 25 epochs, well below the cap of 40.</p>
+<h2 id="4-4-deviations-from-the-original-proposal-and-plan">4.4 Deviations from the original proposal and plan</h2>
+<p class="tcap"><strong>Table 4.4. Recorded deviations</strong></p>
+<table>
+<thead>
+<tr>
+<th>Deviation</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StandardScaler instead of the proposal's Min-Max scaling</td>
+<td>More robust to the heavy right tail of PM2.5. Fitted on training data only.</td>
+</tr>
+<tr>
+<td>Dense GATv2 in pure PyTorch instead of PyTorch Geometric</td>
+<td>Avoided a large dependency download over a slow (about 60 KB/s) link. Verified exact against a reference implementation.</td>
+</tr>
+<tr>
+<td>No attention dropout</td>
+<td>It cost about 30% of CPU time per epoch. Feature dropout is retained.</td>
+</tr>
+<tr>
+<td>At most 40 epochs, patience 6, a 2 × 2 grid, one seed per selection run</td>
+<td>Compute budget under the defense deadline. No run reached the cap.</td>
+</tr>
+<tr>
+<td>Causal quality rules (range and stuck sensor)</td>
+<td>Removes clearly invalid values without fitting anything.</td>
+</tr>
+<tr>
+<td>Shuffled-wind and reversed-wind controls removed from the plan</td>
+<td>A team decision. The claim is therefore limited to "wind-conditioned dynamic edges".</td>
+</tr>
+<tr>
+<td>RF, XGB, the correlation-edge experiment, IDW, explainability</td>
+<td>Not yet conducted (deadline).</td>
+</tr>
+<tr>
+<td>Weather raw files reused rather than re-downloaded</td>
+<td>Slow link. Rows after the cutoff are removed during the merge.</td>
+</tr>
+<tr>
+<td>Python environment reuses system packages</td>
+<td>Downloading the torch wheel was impractical. Versions are recorded in this report.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="5-experimental-results-and-statistical-analysis">5. Experimental Results and Statistical Analysis</h1>
+<p><strong>Reading the metrics.</strong></p>
+<ul>
+<li><strong>RMSE (root mean squared error)</strong> is in µg/m³. <em>Lower is better.</em> An RMSE of 10.8 µg/m³ means a typical forecast error of about 11 µg/m³; for comparison, the mean observed PM2.5 at the 6-hour validation targets is 45.1 µg/m³.</li>
+<li><strong>Pooled RMSE</strong> is computed over all (window, node) targets together.</li>
+<li><strong>"Per seed"</strong> values summarise five separately trained models as mean ± standard deviation.</li>
+<li><strong>"Ensemble"</strong> values score the averaged prediction of the five seeds. These two kinds of number are not interchangeable and are reported separately.</li>
+</ul>
+<h2 id="5-1-hyperparameter-selection">5.1 Hyperparameter selection</h2>
+<p class="tcap"><strong>Table 5.1. Mean 6-hour validation RMSE across the three development folds</strong> (seed 0; µg/m³; the selected configuration is in bold)</p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Wind-dynamic</th>
+<th>Static-distance</th>
+<th>No-graph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>d32, lr 3 × 10⁻⁴</td>
+<td>20.14</td>
+<td>20.12</td>
+<td>20.01</td>
+</tr>
+<tr>
+<td>d32, lr 1 × 10⁻³</td>
+<td>19.48</td>
+<td>19.49</td>
+<td>18.98</td>
+</tr>
+<tr>
+<td>d64, lr 3 × 10⁻⁴</td>
+<td><strong>18.62</strong></td>
+<td><strong>18.60</strong></td>
+<td>18.96</td>
+</tr>
+<tr>
+<td>d64, lr 1 × 10⁻³</td>
+<td>18.89</td>
+<td>18.88</td>
+<td><strong>18.85</strong></td>
+</tr>
+</tbody>
+</table>
+<p class="tcap"><strong>Table 5.2. Per-fold 6-hour validation RMSE of the selected configurations</strong> (µg/m³)</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>fold_1 (Feb–Mar)</th>
+<th>fold_2 (Apr–May)</th>
+<th>fold_3 (May–Jun)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind-dynamic (d64, lr 3 × 10⁻⁴)</td>
+<td>18.92</td>
+<td>25.77</td>
+<td>11.17</td>
+</tr>
+<tr>
+<td>Static-distance (d64, lr 3 × 10⁻⁴)</td>
+<td>18.88</td>
+<td>25.76</td>
+<td>11.17</td>
+</tr>
+<tr>
+<td>No-graph (d64, lr 1 × 10⁻³)</td>
+<td>19.58</td>
+<td>25.81</td>
+<td>11.16</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Two observations.</strong></p>
+<ul>
+<li><strong>The folds differ far more than the configurations.</strong> Fold_2 is about 2.3 times harder than fold_3.</li>
+<li><strong>The wind and static tuning scores agree within 0.05 µg/m³ in every cell.</strong> This is an early sign that the edge attribute has little influence on the trained model.</li>
+</ul>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig08_selection.png" alt=""><figcaption>Figure 5.1. Hyperparameter selection: mean 6-hour validation RMSE over three folds for each configuration and variant. Open circles mark the selected configurations.</figcaption></figure>
+<h2 id="5-2-individual-seed-performance-fold-3-validation">5.2 Individual-seed performance (fold_3 validation)</h2>
+<p class="tcap"><strong>Table 5.3. Validation RMSE of each seed</strong> (µg/m³)</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Seed</th>
+<th>h = 1</th>
+<th><strong>h = 6</strong></th>
+<th>h = 12</th>
+<th>h = 24</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind-dynamic</td>
+<td>0</td>
+<td>6.136</td>
+<td>11.169</td>
+<td>10.869</td>
+<td>12.851</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>6.025</td>
+<td>11.267</td>
+<td>13.402</td>
+<td>12.259</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>5.912</td>
+<td>11.813</td>
+<td>12.434</td>
+<td>11.945</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>6.550</td>
+<td>11.929</td>
+<td>14.704</td>
+<td>12.710</td>
+</tr>
+<tr>
+<td></td>
+<td>4</td>
+<td>6.153</td>
+<td>10.897</td>
+<td>14.403</td>
+<td>12.153</td>
+</tr>
+<tr>
+<td>Static-distance</td>
+<td>0</td>
+<td>6.140</td>
+<td>11.167</td>
+<td>10.871</td>
+<td>12.850</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>6.161</td>
+<td>11.251</td>
+<td>12.009</td>
+<td>12.285</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>5.913</td>
+<td>11.850</td>
+<td>12.467</td>
+<td>11.968</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>6.548</td>
+<td>11.931</td>
+<td>14.708</td>
+<td>12.710</td>
+</tr>
+<tr>
+<td></td>
+<td>4</td>
+<td>6.143</td>
+<td>10.876</td>
+<td>14.344</td>
+<td>12.162</td>
+</tr>
+<tr>
+<td>No-graph</td>
+<td>0</td>
+<td>6.598</td>
+<td>11.163</td>
+<td>12.134</td>
+<td>12.727</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>6.338</td>
+<td>11.865</td>
+<td>12.840</td>
+<td>13.921</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>6.098</td>
+<td>11.699</td>
+<td>11.643</td>
+<td>13.778</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>5.984</td>
+<td>11.263</td>
+<td>13.780</td>
+<td>12.587</td>
+</tr>
+<tr>
+<td></td>
+<td>4</td>
+<td>6.329</td>
+<td>10.921</td>
+<td>13.104</td>
+<td>12.620</td>
+</tr>
+</tbody>
+</table>
+<p class="tcap"><strong>Table 5.4. Mean ± standard deviation across the five seeds</strong> (µg/m³)</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>h = 1</th>
+<th><strong>h = 6</strong></th>
+<th>h = 12</th>
+<th>h = 24</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind-dynamic</td>
+<td>6.155 ± 0.241</td>
+<td><strong>11.415 ± 0.440</strong></td>
+<td>13.163 ± 1.563</td>
+<td>12.384 ± 0.383</td>
+</tr>
+<tr>
+<td>Static-distance</td>
+<td>6.181 ± 0.229</td>
+<td><strong>11.415 ± 0.457</strong></td>
+<td>12.880 ± 1.616</td>
+<td>12.395 ± 0.373</td>
+</tr>
+<tr>
+<td>No-graph</td>
+<td>6.269 ± 0.238</td>
+<td><strong>11.382 ± 0.390</strong></td>
+<td>12.700 ± 0.835</td>
+<td>13.127 ± 0.664</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Observations.</strong></p>
+<ul>
+<li>At 6 hours, the wind and static models produce almost identical RMSE <em>for the same seed</em> (differences of at most 0.04 µg/m³). They share the initialisation and the data order, so the near-identity reflects that the trained attention barely responds to the edge attribute. At other horizons, seed 1 differs more (for example, 13.40 against 12.01 at 12 hours), because early stopping chose different epochs for it (9 against 5).</li>
+<li>Seed 3 of both GAT variants reached its best validation score at epoch 1 and stopped at epoch 7.</li>
+<li>The 12-hour horizon is the least stable across seeds for the GAT variants (standard deviation of about 1.6 µg/m³).</li>
+</ul>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig09_seed_rmse.png" alt=""><figcaption>Figure 5.2. Six-hour validation RMSE of each seed (dots) and the seed mean (bars).</figcaption></figure>
+<h2 id="5-3-ensemble-performance-and-baselines">5.3 Ensemble performance and baselines</h2>
+<p class="tcap"><strong>Table 5.5. Seed-ensemble metrics on identical validation rows</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>h</th>
+<th>n</th>
+<th>RMSE</th>
+<th>MAE</th>
+<th>Bias</th>
+<th>R²</th>
+<th>Skill vs persistence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind-dynamic</td>
+<td>1</td>
+<td>4,763</td>
+<td>5.884</td>
+<td>3.901</td>
+<td>+0.04</td>
+<td>0.807</td>
+<td>0.083</td>
+</tr>
+<tr>
+<td>Static-distance</td>
+<td>1</td>
+<td>4,763</td>
+<td>5.914</td>
+<td>3.922</td>
+<td>+0.09</td>
+<td>0.804</td>
+<td>0.078</td>
+</tr>
+<tr>
+<td>No-graph</td>
+<td>1</td>
+<td>4,763</td>
+<td>5.952</td>
+<td>3.980</td>
+<td>+0.39</td>
+<td>0.802</td>
+<td>0.072</td>
+</tr>
+<tr>
+<td><strong>Wind-dynamic</strong></td>
+<td><strong>6</strong></td>
+<td>4,453</td>
+<td><strong>10.830</strong></td>
+<td>7.881</td>
+<td>−1.21</td>
+<td>0.365</td>
+<td>0.235</td>
+</tr>
+<tr>
+<td><strong>Static-distance</strong></td>
+<td><strong>6</strong></td>
+<td>4,453</td>
+<td><strong>10.873</strong></td>
+<td>7.895</td>
+<td>−0.78</td>
+<td>0.360</td>
+<td>0.232</td>
+</tr>
+<tr>
+<td><strong>No-graph</strong></td>
+<td><strong>6</strong></td>
+<td>4,453</td>
+<td><strong>10.872</strong></td>
+<td>7.945</td>
+<td>−1.39</td>
+<td>0.360</td>
+<td>0.232</td>
+</tr>
+<tr>
+<td>Wind-dynamic</td>
+<td>12</td>
+<td>4,124</td>
+<td>12.364</td>
+<td>9.814</td>
+<td>−3.83</td>
+<td>0.205</td>
+<td>0.107</td>
+</tr>
+<tr>
+<td>Static-distance</td>
+<td>12</td>
+<td>4,124</td>
+<td>12.029</td>
+<td>9.493</td>
+<td>−2.95</td>
+<td>0.248</td>
+<td>0.132</td>
+</tr>
+<tr>
+<td>No-graph</td>
+<td>12</td>
+<td>4,124</td>
+<td>11.861</td>
+<td>9.140</td>
+<td>−2.74</td>
+<td>0.268</td>
+<td>0.144</td>
+</tr>
+<tr>
+<td>Wind-dynamic</td>
+<td>24</td>
+<td>3,495</td>
+<td>12.123</td>
+<td>8.942</td>
+<td>−2.06</td>
+<td>0.217</td>
+<td>0.039</td>
+</tr>
+<tr>
+<td>Static-distance</td>
+<td>24</td>
+<td>3,495</td>
+<td>12.164</td>
+<td>8.987</td>
+<td>−1.97</td>
+<td>0.212</td>
+<td>0.035</td>
+</tr>
+<tr>
+<td>No-graph</td>
+<td>24</td>
+<td>3,495</td>
+<td>12.153</td>
+<td>9.033</td>
+<td>−1.03</td>
+<td>0.214</td>
+<td>0.036</td>
+</tr>
+</tbody>
+</table>
+<p>RMSE, MAE and bias are in µg/m³. Bias is the mean of the forecast minus the observation. Skill is 1 − RMSE / RMSE<sub>persistence</sub>.</p>
+<p class="tcap"><strong>Table 5.6. Baseline RMSE on the same rows</strong> (µg/m³)</p>
+<table>
+<thead>
+<tr>
+<th>Baseline</th>
+<th>h = 1</th>
+<th>h = 6</th>
+<th>h = 12</th>
+<th>h = 24</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Persistence</td>
+<td>6.413</td>
+<td>14.161</td>
+<td>13.852</td>
+<td>12.611</td>
+</tr>
+<tr>
+<td>Diurnal persistence</td>
+<td>11.848</td>
+<td>11.800</td>
+<td>12.101</td>
+<td>12.611 (same as persistence)</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig10_rmse_by_horizon.png" alt=""><figcaption>Figure 5.3. Seed-ensemble RMSE by horizon for the three models and the two baselines, on identical validation rows. At h = 24 the two baselines are the same forecast by definition.</figcaption></figure>
+<p><strong>Identical samples.</strong> The audit verified the following:</p>
+<ul>
+<li>the three models' ensemble prediction files have <strong>identical (window, node, horizon) keys and identical observed targets</strong>;</li>
+<li>RMSE recomputed from these files matches the saved metric tables exactly;</li>
+<li>each per-seed 6-hour RMSE in the metric table matches the value in that run's <code>result.json</code>.</li>
+</ul>
+<h2 id="5-4-paired-comparisons-and-statistical-significance">5.4 Paired comparisons and statistical significance</h2>
+<p><strong>Method.</strong> For each pair of models and each horizon, the difference in pooled RMSE (first model minus second) was bootstrapped:</p>
+<ul>
+<li><strong>calendar days</strong> were resampled jointly for both models, with 2,000 resamples and 33–34 day-blocks;</li>
+<li>the result is a 95% percentile confidence interval and an approximate two-sided bootstrap p-value;</li>
+<li>at 6 hours, H1 and H2 are Holm-adjusted together.</li>
+</ul>
+<p>A <strong>negative</strong> difference favours the first model.</p>
+<p class="tcap"><strong>Table 5.7. Paired bootstrap of seed-ensemble RMSE differences</strong> (µg/m³)</p>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>h</th>
+<th>Δ RMSE</th>
+<th>95% CI</th>
+<th>p (bootstrap)</th>
+<th>Holm p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>H1: static − no-graph</strong></td>
+<td><strong>6</strong></td>
+<td><strong>+0.002</strong></td>
+<td><strong>[−0.294, +0.349]</strong></td>
+<td><strong>0.961</strong></td>
+<td><strong>1.00</strong></td>
+</tr>
+<tr>
+<td><strong>H2: wind − static</strong></td>
+<td><strong>6</strong></td>
+<td><strong>−0.044</strong></td>
+<td><strong>[−0.289, +0.161]</strong></td>
+<td><strong>0.731</strong></td>
+<td><strong>1.00</strong></td>
+</tr>
+<tr>
+<td>Wind − no-graph</td>
+<td>6</td>
+<td>−0.042</td>
+<td>[−0.201, +0.180]</td>
+<td>0.639</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Static − no-graph</td>
+<td>1</td>
+<td>−0.038</td>
+<td>[−0.134, +0.045]</td>
+<td>0.521</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Wind − static</td>
+<td>1</td>
+<td>−0.031</td>
+<td>[−0.047, −0.019]</td>
+<td>&lt; 0.001</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Wind − no-graph</td>
+<td>1</td>
+<td>−0.068</td>
+<td>[−0.182, +0.024]</td>
+<td>0.211</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Static − no-graph</td>
+<td>12</td>
+<td>+0.168</td>
+<td>[−0.609, +0.772]</td>
+<td>0.629</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Wind − static</td>
+<td>12</td>
+<td>+0.336</td>
+<td>[−0.135, +0.698]</td>
+<td>0.166</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Wind − no-graph</td>
+<td>12</td>
+<td>+0.504</td>
+<td>[−0.044, +0.916]</td>
+<td>0.067</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Static − no-graph</td>
+<td>24</td>
+<td>+0.011</td>
+<td>[−0.370, +0.413]</td>
+<td>0.965</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Wind − static</td>
+<td>24</td>
+<td>−0.040</td>
+<td>[−0.163, +0.063]</td>
+<td>0.512</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Wind − no-graph</td>
+<td>24</td>
+<td>−0.030</td>
+<td>[−0.387, +0.341]</td>
+<td>0.812</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p class="tcap"><strong>Table 5.8. Each model compared with the baselines at 6 hours</strong> (µg/m³)</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>vs persistence: Δ [95% CI], p</th>
+<th>vs diurnal persistence: Δ [95% CI], p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind-dynamic</td>
+<td>−3.331 [−5.129, −0.823], 0.011</td>
+<td>−0.970 [−2.515, +0.783], 0.280</td>
+</tr>
+<tr>
+<td>Static-distance</td>
+<td>−3.288 [−5.222, −0.531], 0.019</td>
+<td>−0.927 [−2.545, +1.027], 0.340</td>
+</tr>
+<tr>
+<td>No-graph</td>
+<td>−3.289 [−5.094, −0.766], 0.012</td>
+<td>−0.928 [−2.522, +0.838], 0.300</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig11_paired_differences.png" alt=""><figcaption>Figure 5.4. Paired RMSE differences with 95% day-block bootstrap confidence intervals. H1 is the orange line, H2 the blue line, and wind vs no-graph the grey line. The intervals at 6 hours include zero.</figcaption></figure>
+<p><strong>Statistical versus practical importance.</strong></p>
+<ul>
+<li><strong>At 1 hour, the wind model beats the static model in a statistically clear way</strong> (CI −0.047 to −0.019; p &lt; 0.001).</li>
+<li><strong>The difference is 0.03 µg/m³, or 0.5% of the RMSE.</strong> That is far below any level that would matter to a forecast user, and below the variation between seeds.</li>
+<li><strong>It is on a secondary horizon outside the decision rule.</strong></li>
+</ul>
+<p>It should therefore be reported but not interpreted as a meaningful improvement. Its narrow interval arises because the two models' predictions are almost identical, so their paired errors are highly correlated.</p>
+<h2 id="5-5-performance-during-high-pollution">5.5 Performance during high pollution</h2>
+<p>Table 5.9 gives the ensemble RMSE at the 801 six-hour validation targets where the observed PM2.5 exceeded 55.5 µg/m³.</p>
+<p class="tcap"><strong>Table 5.9. Six-hour RMSE on high-pollution targets (observed &gt; 55.5 µg/m³, n = 801)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model or baseline</th>
+<th>RMSE (µg/m³)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static-distance</td>
+<td>14.40</td>
+</tr>
+<tr>
+<td>Wind-dynamic</td>
+<td>14.88</td>
+</tr>
+<tr>
+<td>No-graph</td>
+<td>15.38</td>
+</tr>
+<tr>
+<td>Diurnal persistence</td>
+<td>17.53</td>
+</tr>
+<tr>
+<td>Persistence</td>
+<td>17.91</td>
+</tr>
+</tbody>
+</table>
+<p>All three models <strong>under-predict</strong> these peaks, with a mean bias of −9.6 to −10.8 µg/m³.</p>
+<p>This analysis is descriptive. No confidence intervals were computed for this subset, and the ordering among the three models should not be interpreted. The 55.5 µg/m³ threshold is a commonly used breakpoint for "unhealthy" PM2.5 levels; it was chosen in advance as a peak threshold in the protocol outline.</p>
+<h2 id="5-6-supporting-figures-wind-dynamic-model">5.6 Supporting figures (wind-dynamic model)</h2>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig15_actual_vs_predicted_scatter.png" alt=""><figcaption>Figure 5.5. Wind-dynamic GAT-GRU, five-seed ensemble: observed against predicted PM2.5 for each horizon on fold_3 validation (axes clipped at the 99.5th percentile).</figcaption></figure>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig16_timeseries_h6.png" alt=""><figcaption>Figure 5.6. Observed PM2.5, the 6-hour wind-dynamic forecast and persistence at the four stations with the most validation targets. Gaps are breaks in the data.</figcaption></figure>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig17_loss_curves_wind.png" alt=""><figcaption>Figure 5.7. Wind-dynamic training loss and 6-hour validation RMSE by epoch for the five seeds.</figcaption></figure>
+<hr />
+<h1 id="6-interpretation-of-findings">6. Interpretation of Findings</h1>
+<p><em>All statements in this chapter are development-validation findings. They are not final test-set conclusions.</em></p>
+<h2 id="6-1-h1-does-spatial-learning-on-a-graph-beat-a-plain-gru">6.1 H1: does spatial learning on a graph beat a plain GRU?</h2>
+<p><strong>Not supported on validation.</strong> At 6 hours the static-distance GAT-GRU and the matched no-graph GRU have essentially equal ensemble RMSE: Δ = +0.002 µg/m³, CI [−0.29, +0.35], Holm p = 1.00. No horizon shows a significant difference between the two. In this dataset and architecture, adding the graph did not measurably improve forecasts.</p>
+<h2 id="6-2-h2-does-wind-dynamic-weighting-beat-a-static-distance-graph">6.2 H2: does wind-dynamic weighting beat a static-distance graph?</h2>
+<p><strong>Not supported on validation at the primary horizon.</strong> At 6 hours, Δ = −0.044 µg/m³, CI [−0.29, +0.16], Holm p = 1.00. The only significant difference (1 hour, −0.03 µg/m³) is negligible in size (Section 5.4).</p>
+<h2 id="6-3-why-do-all-three-models-beat-persistence">6.3 Why do all three models beat persistence?</h2>
+<p>At 6 hours all three models reduce RMSE against persistence by about 23% (Table 5.8). The intervals exclude zero, with p between 0.011 and 0.019. Persistence assumes that PM2.5 six hours from now equals PM2.5 now. That ignores the daily cycle of urban PM2.5, which is typically shaped by traffic, cooking and the daily growth and collapse of the mixed boundary layer. A recurrent model that sees 24 hours of history, together with hour-of-day and weather features, can learn this cycle.</p>
+<p>The advantage is largest at 6 hours. It shrinks at 24 hours, where persistence is itself a "same hour yesterday" forecast and already captures the daily cycle.</p>
+<h2 id="6-4-why-does-no-model-beat-diurnal-persistence-significantly">6.4 Why does no model beat diurnal persistence significantly?</h2>
+<p>Diurnal persistence, the value at the same hour yesterday, captures the daily cycle by construction. At 6 hours the models improve on it by about 0.93–0.97 µg/m³, but the confidence intervals include zero. The 34-day validation block contains only 34 independent day-blocks, so modest improvements cannot be distinguished reliably from day-to-day variation.</p>
+<h2 id="6-5-why-do-the-three-variants-perform-so-similarly">6.5 Why do the three variants perform so similarly?</h2>
+<p>Three pieces of evidence point the same way.</p>
+<ol>
+<li><strong>Near-identical behaviour seed by seed.</strong> At 6 hours the wind and static models differ by at most 0.04 µg/m³ for the same seed (Table 5.3).</li>
+<li><strong>Edge-sensitivity diagnostic</strong> (Figure 6.1; inference only, on validation data). The five trained wind-dynamic models were re-scored after their edge inputs were changed.
+   - Replacing the wind weights with static weights, with 0, or with 1 changed the 6-hour RMSE by <strong>at most 0.026 µg/m³</strong>.
+   - Removing every neighbour edge, so that each node attends only to itself, changed it by <strong>−0.039 to +0.066 µg/m³</strong>.
+   - <strong>The trained models therefore effectively ignore the wind attribute and make little use of neighbour information.</strong></li>
+<li><strong>Advection-signal analysis</strong> (Figure 6.2; linear, on fold_3 training data only). This measured how much a neighbour-difference term adds to the explained variance (R²) of the future residual, beyond the station's own history (PM2.5 at <em>t</em> and <em>t</em>−1, and the 24-hour mean). It also measured how much weighting that term by wind adds beyond weighting it by distance.
+   - At 6 hours, the station's own history explains R² = 0.559. The distance-weighted neighbour term adds <strong>0.0009</strong>, and the wind-weighted term adds a further <strong>0.0001</strong>.
+   - The wind-weighted term adds exactly as much as the <strong>time-shuffled</strong> wind control (0.0001).
+   - Neighbours matter more at 1 hour (+0.044), where the model variants also differ slightly.</li>
+</ol>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig12_edge_sensitivity.png" alt=""><figcaption>Figure 6.1. Edge-sensitivity diagnostic: change in the 6-hour validation RMSE of each trained wind-dynamic seed when the edge inputs are altered at inference time.</figcaption></figure>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig13_advection_signal.png" alt=""><figcaption>Figure 6.2. Incremental R² of the future residual from neighbour terms, beyond each station's own history (fold_3 training data, linear). Wind weighting adds no more than time-shuffled wind.</figcaption></figure>
+<h2 id="6-6-do-the-models-rely-mainly-on-temporal-pm2-5-history">6.6 Do the models rely mainly on temporal PM2.5 history?</h2>
+<p>Yes, as far as the evidence shows:</p>
+<ul>
+<li>the matched GRU without a graph performs as well as both graph models;</li>
+<li>removing neighbour edges barely affects the trained graph models;</li>
+<li>the linear analysis shows that a station's own history dominates at 6 hours.</li>
+</ul>
+<p>These are consistent findings rather than proof. In particular, the linear analysis cannot exclude non-linear or time-lagged transport effects.</p>
+<h2 id="6-7-summary-of-the-hypothesis-tests">6.7 Summary of the hypothesis tests</h2>
+<p class="tcap"><strong>Table 6.1. Hypothesis status</strong></p>
+<table>
+<thead>
+<tr>
+<th>Hypothesis</th>
+<th>Validation result at 6 hours</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1: static graph beats no-graph</td>
+<td>Δ = +0.002, CI [−0.29, +0.35], Holm p = 1.00</td>
+<td><strong>Not supported on validation.</strong> Formal test on T1/T2 pending.</td>
+</tr>
+<tr>
+<td>H2: wind beats static</td>
+<td>Δ = −0.044, CI [−0.29, +0.16], Holm p = 1.00</td>
+<td><strong>Not supported on validation.</strong> Formal test on T1/T2 pending.</td>
+</tr>
+<tr>
+<td>Models beat persistence</td>
+<td>Δ ≈ −3.3, all CIs exclude 0</td>
+<td>Supported on validation (context only)</td>
+</tr>
+<tr>
+<td>Models beat diurnal persistence</td>
+<td>Δ ≈ −0.95, all CIs include 0</td>
+<td>Not supported on validation (context only)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="7-limitations-and-research-challenges">7. Limitations and Research Challenges</h1>
+<h2 id="7-1-confirmed-limitations">7.1 Confirmed limitations</h2>
+<p><strong>1. Coarse wind data.</strong></p>
+<ul>
+<li>The 54 weather locations contain only <strong>6 distinct wind series</strong> in the development era (group sizes 20, 19, 9, 3, 2, 1).</li>
+<li>The 41 Policy-B nodes use only <strong>5 distinct series</strong> (group sizes 15, 14, 7, 3, 2).</li>
+<li>Both counts were verified in this audit (Appendix A).</li>
+<li>Neighbouring stations, which are 0.3–5 km apart, therefore usually share exactly the same wind. The wind weight then differs between edges only through their bearing and length, not through local flow.</li>
+</ul>
+<p><strong>2. No measured station wind.</strong> The wind is a reanalysis product, not an anemometer measurement. Wind has <strong>no missing values</strong> in the development era, but its representativeness at station scale is unknown.</p>
+<p><strong>3. Sparse PM2.5 coverage.</strong></p>
+<ul>
+<li>PM2.5 is observed for only 51.9% of node-hours.</li>
+<li>Only 33.6% of edge-hours have valid inputs at both ends.</li>
+<li>19.7% of valid node-hours have no active incoming wind edge.</li>
+</ul>
+<p><strong>4. Short validation period.</strong> The final validation block covers about 34 days (2026-05-04 to 06-07), in the pre-monsoon season. In the earlier folds, which fall in the high-pollution season, errors were about twice as large (Table 5.2). Seasonal generalisation is therefore untested.</p>
+<p><strong>5. Validation data used for selection.</strong> The fold_3 validation block was used for three purposes:</p>
+<ul>
+<li>one of the three folds in hyperparameter selection;</li>
+<li>early stopping;</li>
+<li>the reported metrics.</li>
+</ul>
+<p>The reported validation RMSE values are therefore <strong>optimistically biased</strong>. The comparison between models is fair, because every model received the same treatment, but the absolute error levels should not be read as expected test performance.</p>
+<p><strong>6. Compute constraints.</strong> Training ran on CPU only (PyTorch built without CUDA). This led to:</p>
+<ul>
+<li>a small tuning grid (2 × 2), with one seed per selection run;</li>
+<li>capped training (at most 40 epochs, patience 6);</li>
+<li>attention dropout removed.</li>
+</ul>
+<p>A richer search might change absolute errors, but it is unlikely to create an effect of the edge attribute that the sensitivity analysis shows to be absent.</p>
+<p><strong>7. Insensitivity to wind and graph inputs.</strong> This is confirmed by the edge-sensitivity diagnostic and the seed-by-seed equality (Section 6.5).</p>
+<p><strong>8. Limits of the statistical evaluation.</strong></p>
+<ul>
+<li><strong>Training randomness.</strong> The bootstrap resamples days but treats each seed ensemble as fixed, so variation between seeds is reported separately and not included in the confidence intervals.</li>
+<li><strong>p-value resolution.</strong> The p-values are approximate percentile-bootstrap values, with a resolution of 1/2,000.</li>
+<li><strong>Few blocks.</strong> There are only 33–34 day-blocks.</li>
+<li><strong>Multiplicity.</strong> The Holm correction covers only H1 and H2 at 6 hours. The other horizons and comparisons are descriptive, without correction for multiple testing.</li>
+</ul>
+<p><strong>9. Data anomalies.</strong> 41 validation target rows (counted over all horizons) have an observed PM2.5 of exactly 0 µg/m³. These are probably sensor artefacts that the range rule keeps.</p>
+<h2 id="7-2-possible-explanations-needing-further-investigation">7.2 Possible explanations needing further investigation</h2>
+<p>These remain unconfirmed:</p>
+<ul>
+<li>whether finer-resolution or forecast wind would reveal a transport signal;</li>
+<li>whether transport works mainly over time lags longer than one hop, or at distances beyond the 5 km receptive field of a single attention layer;</li>
+<li>whether differences between nearby stations are dominated by sensor offsets and local sources rather than by transport;</li>
+<li>whether a gated architecture would learn to use wind when it cannot ignore it.</li>
+</ul>
+<hr />
+<h1 id="8-proposed-future-work-and-architecture-investigation">8. Proposed Future Work and Architecture Investigation</h1>
+<p><strong>Everything in this chapter is a proposal. None of it has been implemented or trained.</strong> The source is <code>docs/stage2_wind_message_passing_design.md</code>.</p>
+<h2 id="8-1-the-current-mechanism-and-why-wind-can-be-ignored">8.1 The current mechanism and why wind can be ignored</h2>
+<p>As described in Section 3.4, the implemented GATv2 uses wind only as an additive term in the attention logit.</p>
+<p><strong>Architectural reasons.</strong></p>
+<ol>
+<li>Wind is a soft bias, never a gate: a zero weight does not remove a message.</li>
+<li>Softmax normalisation removes magnitude, so strong wind cannot bring in more information.</li>
+<li>The always-valid self-loop competes in the softmax with a fixed attribute of 1.0.</li>
+<li>The residual and LayerNorm path lets the graph branch shrink away.</li>
+<li>Attention mixes only same-hour inputs, one hop away (at most about 5 km).</li>
+</ol>
+<p><strong>Data reasons.</strong> Section 6.5 shows that, with the available wind data, wind direction carries no measurable linear information beyond distance at 6 hours.</p>
+<h2 id="8-2-proposed-design-wind-gated-advective-message-passing-wag-gru">8.2 Proposed design: wind-gated advective message passing (WAG-GRU)</h2>
+<p>Following physically guided spatio-temporal models such as PM2.5-GNN (Wang et al., 2020) and DCRNN (Li et al., 2018), the proposal moves message passing <strong>inside the recurrence</strong> and makes wind a <strong>hard gate</strong>.</p>
+<p>For each input hour τ:</p>
+<p><strong>Gate.</strong></p>
+<p>S<sub>ji</sub>(τ) = w<sub>ji</sub>(τ)   (the stage-05 weight, fixed and not learned)</p>
+<p><strong>Message from neighbour j.</strong></p>
+<p>m<sub>ji</sub>(τ) = S<sub>ji</sub>(τ) · φ( [H<sub>j</sub>(τ−1), H<sub>j</sub>(τ−1) − H<sub>i</sub>(τ−1), x<sub>j</sub>(τ)] )</p>
+<p><strong>Aggregation.</strong></p>
+<p>M<sub>i</sub>(τ) = Σ<sub>j</sub> m<sub>ji</sub>(τ)   (a sum, not a softmax)</p>
+<p>An outflow term is optional.</p>
+<p><strong>Recurrent update.</strong></p>
+<p>H<sub>i</sub>(τ) = GRUCell( [x<sub>i</sub>(τ), M<sub>i</sub>(τ)], H<sub>i</sub>(τ−1) )</p>
+<p>The output heads and loss are unchanged.</p>
+<p><strong>Controlled variants within the same class.</strong> The variants differ only in S (Table 8.1).</p>
+<p class="tcap"><strong>Table 8.1. Proposed controlled variants (not implemented)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>S</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wind</td>
+<td>w(τ)</td>
+</tr>
+<tr>
+<td>Static</td>
+<td>exp(−d/λ)</td>
+</tr>
+<tr>
+<td>None</td>
+<td>0, which reduces the model exactly to a per-node GRU</td>
+</tr>
+</tbody>
+</table>
+<p>An optional time-shuffled-wind negative control is also possible.</p>
+<h2 id="8-3-expected-benefits-and-interpretability">8.3 Expected benefits and interpretability</h2>
+<ul>
+<li><strong>Guaranteed and testable wind dependence.</strong> A zero gate gives a zero message, so "wind-aware" becomes a structural property, not a feature that may be ignored.</li>
+<li><strong>Magnitude is preserved.</strong> Stronger aligned wind means more inflow.</li>
+<li><strong>Multi-hop propagation.</strong> Over the 24-hour window, information can travel along wind-consistent paths.</li>
+<li><strong>Interpretability.</strong> The transported influence ‖m<sub>ji</sub>‖ has a physical meaning, which suits the planned explainability chapter better than attention weights do.</li>
+</ul>
+<p><strong>Improved interpretability does not guarantee improved accuracy.</strong> The training-data analysis (Figure 6.2) suggests that the current wind data contain almost no extra 6-hour signal. A gated model may simply learn to down-weight all messages, giving accuracy equal to the GRU. <strong>H2 may well remain null, and this should be stated before any such experiment is run.</strong></p>
+<h2 id="8-4-risks-and-limitations-of-the-proposal">8.4 Risks and limitations of the proposal</h2>
+<ul>
+<li><strong>Researcher degrees of freedom.</strong> This would be a second design chosen after seeing validation results. Mitigations:</li>
+<li>fix the design and grid in advance;</li>
+<li>use the development folds only;</li>
+<li>report both architectures;</li>
+<li>include the extension in the multiplicity accounting at test time.</li>
+<li><strong>Data remains the bottleneck.</strong> The 5–6 wind series stay the binding constraint.</li>
+<li><strong>Compute.</strong> About 36 selection runs plus 15 seed runs, an estimated 10–14 hours at 3 workers on this laptop.</li>
+<li><strong>Training stability.</strong> Unnormalised sums can grow large. Mitigations: LayerNorm on M, bounded S, and gradient clipping.</li>
+</ul>
+<h2 id="8-5-open-design-decisions-from-the-design-document">8.5 Open design decisions (from the design document)</h2>
+<ol>
+<li><strong>Approval and the outflow term.</strong> Approve the WAG-GRU as specified, with or without the transport-balance (outflow) term. The outflow term is more physically faithful, but adds parameters and complexity.</li>
+<li><strong>Tuning grid.</strong> Use the same 2 × 2 grid as the original study, which keeps the budgets equal, or tune only the two d64 configurations, which is faster but a smaller search.</li>
+<li><strong>Negative control.</strong> Reinstate a time-shuffled-wind negative control for this extension only. This would strengthen any claim that wind matters, but the team removed such controls earlier.</li>
+<li><strong>Better wind data.</strong> Evaluate an archived-forecast wind input as a separate future data experiment. This is a new data source that requires its own provenance check against the cutoff.</li>
+</ol>
+<h2 id="8-6-three-possible-future-directions">8.6 Three possible future directions</h2>
+<p class="tcap"><strong>Table 8.2. Options for the next stage.</strong> No implementation decision is made in this report; the choice belongs to the project team.</p>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>What it involves</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Keep the current architecture and report the ablation honestly</strong></td>
+<td>Freeze the three models and proceed to RF/XGB, the protocol freeze and T1/T2</td>
+<td>Cheapest. Already pre-registered. A clean negative result with mechanistic evidence</td>
+<td>Does not test whether a structural use of wind could help</td>
+</tr>
+<tr>
+<td><strong>B. Implement the wind-gated architecture with existing data</strong></td>
+<td>WAG-GRU with wind, static and no-graph variants under the same protocol</td>
+<td>Makes the wind dependence structural and interpretable. Tests the architectural explanation directly</td>
+<td>10–14 hours of compute. A post-hoc design. Probably limited by the same coarse wind data</td>
+</tr>
+<tr>
+<td><strong>C. Investigate better historical wind data first</strong></td>
+<td>For example, archived NWP forecasts issued at time <em>t</em> for <em>t…t+h</em>, or higher-resolution products, checked against the cutoff</td>
+<td>Addresses the most likely bottleneck, the resolution of the wind data, and the lack of future wind</td>
+<td>Requires new downloads and provenance checks. Availability for Nepal is uncertain. Delays the other work</td>
+</tr>
+</tbody>
+</table>
+<p>The options are not mutually exclusive. For example, A can be completed for the defense while C is scoped as further work.</p>
+<hr />
+<h1 id="9-remaining-work-and-research-roadmap">9. Remaining Work and Research Roadmap</h1>
+<figure><img src="file:///C:/Users/ACER/wind-aware-gatgru/Reports_per_defense/Progress_Report/Major_Project_Progress_Report_Assets/fig14_roadmap.png" alt=""><figcaption>Figure 9.1. Research roadmap. The status labels match Table 9.1.</figcaption></figure>
+<p class="tcap"><strong>Table 9.1. Remaining work</strong></p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data pipeline, graph, dataset, tests</td>
+<td>Completed</td>
+<td>Verified in this audit</td>
+</tr>
+<tr>
+<td>Tuning and five-seed training of the three models</td>
+<td>Completed</td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Validation evaluation (paired bootstrap and Holm correction)</td>
+<td>Completed</td>
+<td>Verified</td>
+</tr>
+<tr>
+<td>Documentation and defense preparation</td>
+<td>In progress</td>
+<td>This report, the technical report and the defense summary</td>
+</tr>
+<tr>
+<td>Review of the Stage 2 architecture proposal</td>
+<td>Pending</td>
+<td>Team decision on the four open questions</td>
+</tr>
+<tr>
+<td>Investigation of alternative wind data</td>
+<td>Optional</td>
+<td>Direction C</td>
+</tr>
+<tr>
+<td>Controlled wind-gated extension</td>
+<td>Conditional</td>
+<td>Only if approved (Direction B). Separate experiment; existing results preserved</td>
+</tr>
+<tr>
+<td>RF and XGB baselines on the same masks</td>
+<td>Pending</td>
+<td>Part of the original protocol</td>
+</tr>
+<tr>
+<td>Robustness checks (seasonal folds, peak events, per-node analysis)</td>
+<td>Pending</td>
+<td></td>
+</tr>
+<tr>
+<td>Final protocol freeze</td>
+<td>Pending</td>
+<td>Fixes the models, configurations and decision rule</td>
+</tr>
+<tr>
+<td>T1 and T2 evaluation, each scored once</td>
+<td>Pending, after the freeze</td>
+<td>T2 requires a logged post-freeze download and a provenance check</td>
+</tr>
+<tr>
+<td>Explainability, virtual nodes (IDW), dashboard</td>
+<td>Optional</td>
+<td>Minimal versions planned after the core study</td>
+</tr>
+<tr>
+<td>Final thesis and report</td>
+<td>Pending</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="10-conclusion">10. Conclusion</h1>
+<h2 id="what-has-been-implemented">What has been implemented</h2>
+<ul>
+<li>A cutoff-enforced, leakage-tested pipeline from OpenAQ and Open-Meteo data to a 41-node, multi-horizon graph dataset. It passes 28 dataset checks and 16 unit tests.</li>
+<li>A wind-dynamic GAT-GRU, together with matched static-distance and no-graph variants.</li>
+<li>Equal-budget tuning on three development folds and deterministic five-seed training for each variant.</li>
+<li>An evaluation framework with paired day-block bootstrap intervals and the Holm correction.</li>
+</ul>
+<h2 id="what-the-experiments-established-development-validation-only">What the experiments established (development validation only)</h2>
+<ul>
+<li><strong>All three neural models beat persistence at 6 hours.</strong> The reduction in ensemble RMSE is about 3.3 µg/m³ (−23%), and the confidence intervals exclude zero.</li>
+<li><strong>None beats diurnal persistence significantly.</strong></li>
+<li><strong>Neither hypothesis is supported on validation.</strong> The graph models do not beat the plain GRU (H1), and wind-dynamic edges do not beat static edges (H2).</li>
+<li><strong>The trained graph models effectively ignore the wind attribute and use little neighbour information.</strong> A linear analysis of the training data finds no wind-directional signal beyond distance at 6 hours.</li>
+</ul>
+<h2 id="what-the-experiments-did-not-establish">What the experiments did not establish</h2>
+<ul>
+<li><strong>No test-set result exists.</strong> T1 and T2 are untouched.</li>
+<li><strong>The results do not show that wind is irrelevant to PM2.5 transport.</strong> They show only that, with the available coarse wind data and this architecture, no benefit was detectable.</li>
+<li><strong>Seasonal generalisation is untested.</strong></li>
+</ul>
+<h2 id="main-contribution-and-current-limitations">Main contribution and current limitations</h2>
+<p>The study's main contribution so far is a rigorous, reproducible test of a widely assumed idea: that wind-aware graph learning improves station-level PM2.5 forecasts. Under controlled conditions the test returned a clear negative result on validation data, together with a mechanistic explanation. The explanation has two parts: wind enters the model as an ignorable attention feature, and the wind data contain only 5–6 distinct series for the whole station network.</p>
+<h2 id="decisions-required-from-the-project-team">Decisions required from the project team</h2>
+<ol>
+<li>Choose among Directions A, B and C (Table 8.2), or a combination of them.</li>
+<li>Resolve the four open design decisions if B is pursued.</li>
+<li>Schedule the RF/XGB baselines and the protocol freeze.</li>
+<li>Authorise, as a logged decision, the post-freeze T2 download and the single scoring of T1 and T2.</li>
+</ol>
+<hr />
+<h1 id="references">References</h1>
+<ol>
+<li>Brody, S., Alon, U., and Yahav, E. (2022). How attentive are graph attention networks? <em>International Conference on Learning Representations (ICLR)</em>.</li>
+<li>Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., and Bengio, Y. (2014). Learning phrase representations using RNN encoder–decoder for statistical machine translation. <em>EMNLP</em>.</li>
+<li>Holm, S. (1979). A simple sequentially rejective multiple test procedure. <em>Scandinavian Journal of Statistics</em>, 6(2), 65–70.</li>
+<li>Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. <em>Annals of Statistics</em>, 17(3), 1217–1241.</li>
+<li>Li, Y., Yu, R., Shahabi, C., and Liu, Y. (2018). Diffusion convolutional recurrent neural network: Data-driven traffic forecasting. <em>ICLR</em>.</li>
+<li>Veličković, P., Cucurull, G., Casanova, A., Romero, A., Liò, P., and Bengio, Y. (2018). Graph attention networks. <em>ICLR</em>.</li>
+<li>Wang, S., Li, Y., Zhang, J., Meng, Q., Meng, L., and Gao, F. (2020). PM2.5-GNN: A domain knowledge enhanced graph neural network for PM2.5 forecasting. <em>Proceedings of the 28th ACM SIGSPATIAL</em>.</li>
+<li>OpenAQ. OpenAQ API v3 documentation. https://docs.openaq.org</li>
+<li>Open-Meteo. Historical Weather API documentation. https://open-meteo.com/en/docs/historical-weather-api</li>
+</ol>
+<p><strong>Project sources.</strong> All project sources are in the local worktree <code>C:\Users\ACER\wind-aware-gatgru</code>, branch <code>feature/wind-dynamic-gat-gru</code>, commits <code>c36d71f</code>–<code>c7cd121</code>:</p>
+<ul>
+<li><code>docs/protocol_gat_gru.md</code></li>
+<li><code>docs/technical_report_gat_gru.md</code></li>
+<li><code>docs/defense_summary_gat_gru.md</code></li>
+<li><code>docs/RESUME_STAGE1.md</code></li>
+<li><code>docs/stage2_wind_message_passing_design.md</code></li>
+</ul>
+<hr />
+<h1 id="appendix-a-verification-record">Appendix A. Verification Record</h1>
+<p>This audit (16 December 2026) re-derived the report's numbers with the scripts in <code>Major_Project_Progress_Report_Assets/build/</code>. Their outputs are stored in <code>Major_Project_Progress_Report_Assets/data/</code>. <strong>No test-split, post-cutoff or T1/T2 observation file was opened.</strong></p>
+<p class="tcap"><strong>Table A.1. Verification checks</strong></p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Graph statistics (<code>graph_summary.json</code>)</td>
+<td>Match the values reported here</td>
+</tr>
+<tr>
+<td>Dataset shape, development era, exclusion of T1</td>
+<td>4,637 × 41 × 11; last timestamp 2026-06-07 19:00 &lt; T1 start: <strong>pass</strong></td>
+</tr>
+<tr>
+<td>Dataset validation checks</td>
+<td>28/28 passed</td>
+</tr>
+<tr>
+<td>Selection and seed runs present</td>
+<td>36 selection runs (12 per variant); 15 seed runs with 15 checkpoints</td>
+</tr>
+<tr>
+<td>Per-seed 6-hour RMSE in the metric table = <code>result.json</code> value</td>
+<td><strong>Pass</strong></td>
+</tr>
+<tr>
+<td>Identical evaluation keys and targets across the three models</td>
+<td><strong>Pass</strong></td>
+</tr>
+<tr>
+<td>Ensemble RMSE recomputed from predictions = saved table</td>
+<td><strong>Pass</strong></td>
+</tr>
+<tr>
+<td>Edge-sensitivity diagnostic re-run</td>
+<td>Identical to the original output</td>
+</tr>
+<tr>
+<td>Advection-signal analysis re-run</td>
+<td>Identical to the original output</td>
+</tr>
+<tr>
+<td>Unit tests</td>
+<td>16/16 passed</td>
+</tr>
+<tr>
+<td>Distinct wind series (development era only)</td>
+<td>6 across 54 weather locations; 5 across the 41 Policy-B nodes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Inconsistencies found during the audit.</strong></p>
+<ol>
+<li><strong>Wind series count.</strong> Earlier documents (<code>technical_report_gat_gru.md</code>, <code>defense_summary_gat_gru.md</code>, <code>stage2_wind_message_passing_design.md</code>) state "6 distinct wind series". That count is correct across the 54 weather locations; the 41 graph nodes use only 5. This report states both.</li>
+<li><strong>Selected configuration for the no-graph model.</strong> The selected no-graph configuration (d64, lr 1 × 10⁻³) differs from the GAT variants (d64, lr 3 × 10⁻⁴). This follows the pre-registered rule, but it means the H1 comparison is between differently configured models; the configuration used for each model is the best for that model under an equal search.</li>
+<li><strong>Window and target counts.</strong> The frozen-protocol counts (3,691 / 718 windows; 4,766 h = 1 validation targets) differ slightly from the multi-horizon builder (3,697 / 721; 4,763) for documented reasons (Section 2.6).</li>
+</ol>
+<p><strong>Unavailable or not re-verified.</strong></p>
+<ul>
+<li><strong>Weather files.</strong> The original download date of the reused raw weather files is not recorded.</li>
+<li><strong>August 2026 comparison.</strong> The comparison of preprocessing counts with the August dataset is taken from the earlier analysis.</li>
+<li><strong>Earlier baseline results.</strong> Per-station baselines from before <code>be2352e</code> (persistence, linear, RF, XGB, LSTM, Transformer in <code>results/</code>) use a different protocol. They are not part of this comparison and were not re-verified.</li>
+</ul>
+<h1 id="appendix-b-software-environment">Appendix B. Software Environment</h1>
+<p class="tcap"><strong>Table B.1. Software and hardware</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td>3.12.3 (worktree <code>.venv</code> with access to the system packages)</td>
+</tr>
+<tr>
+<td>PyTorch</td>
+<td>2.12.1+cpu (CUDA not available)</td>
+</tr>
+<tr>
+<td>pandas / NumPy / scikit-learn</td>
+<td>3.0.5 / 2.5.2 / 1.9.0</td>
+</tr>
+<tr>
+<td>pytest</td>
+<td>9.2.0</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>8 logical CPUs, 11.8 GB RAM, Windows 11</td>
+</tr>
+</tbody>
+</table></body></html>

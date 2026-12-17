@@ -178,10 +178,9 @@ See [`docs/data_sources.md`](docs/data_sources.md) for details on each data sour
 - [x] Train / validation / test split
 - [x] Persistence baseline
 - [x] Linear regression baseline
-- [ ] Random Forest / XGBoost baselines
-- [ ] LSTM / Transformer sequence models
-- [ ] Graph construction from station geography + wind field
-- [ ] Wind-aware GAT-GRU model
+- [x] Random Forest / XGBoost baselines
+- [x] Graph construction from station geography + wind field
+- [x] Wind-aware GAT-GRU model
 - [ ] Explainability (attention weights, feature attribution)
 - [ ] FastAPI serving layer
 - [ ] React dashboard

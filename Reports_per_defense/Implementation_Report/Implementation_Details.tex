@@ -1,0 +1,339 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small Implementation Details: Wind-Aware GAT-GRU}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newcommand{\ugm}{\,$\mu$g\,m$^{-3}$}
+
+\title{\textbf{Implementation Details and Results}\\[4pt]
+\large Wind-Aware Air Quality Forecasting Using Graph Neural Networks and Temporal Learning}
+\author{Major Project, IOE Thapathali Campus}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{center}
+\fbox{\parbox{0.92\linewidth}{\small\textbf{Scope.} All results are on the development
+\emph{validation} period (2026-05-04 18:00 to 2026-06-07 19:00, Nepal time). The held-out
+test periods T1 (2026-06-07 20:00 to 2026-07-11 22:00) and T2 (from 2026-07-12) have not
+been used. Every number is generated from the saved experiment outputs (branch
+\texttt{feature/wind-dynamic-gat-gru}, commit \texttt{c7cd121}).}}
+\end{center}
+
+\tableofcontents
+
+%======================================================================
+\section{Experimental Setup}
+
+\begin{table}[H]
+\centering\small
+\caption{Data and task configuration.}
+\begin{tabular}{>{\raggedright}p{0.32\linewidth}p{0.6\linewidth}}
+\toprule
+Item & Value \\
+\midrule
+PM2.5 source & OpenAQ v3 hourly, 56 sensors; data cutoff 2026-07-11 23:00 \\
+Weather source & Open-Meteo archive (temperature, humidity, pressure, dew point, 10\,m wind) \\
+Graph nodes & 41 context nodes (Policy-B), 39 supervised \\
+Edges & 204 directed candidate edges ($K{=}5$ nearest neighbours) + 41 self-loops \\
+Development era & 2025-11-26 15:00 to 2026-06-07 19:00 (4,637 h) \\
+Input features & 11 per node-hour + 11 observed flags = 22 channels \\
+Input window & 24 h ($t{-}23,\dots,t$) \\
+Horizons & $h \in \{1, 6, 12, 24\}$ h; primary $h{=}6$ \\
+Target & Residual $r_h(t)=\mathrm{PM}(t{+}h)-\mathrm{PM}(t)$; forecast $\widehat{\mathrm{PM}}(t{+}h)=\mathrm{PM}(t)+\hat r_h(t)$ \\
+Final train / validation & 3,819 h / 818 h; 3,697 / 721 windows \\
+Validation targets & 4,763 ($h{=}1$), 4,453 ($h{=}6$), 4,124 ($h{=}12$), 3,495 ($h{=}24$) \\
+Metric & RMSE of absolute PM2.5 in \ugm\ (lower is better), pooled over all targets \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 11 input features are PM2.5, hour and month (sine and cosine), temperature, relative
+humidity, surface pressure, dew point and the wind components $u, v$. Inputs are standardised
+with statistics fitted on training timestamps only; missing values are set to 0 and marked by
+the observed flag. A target is valid only if the node is supervised, its 24-hour PM2.5 history
+is complete, and PM2.5 exists at both $t$ and $t{+}h$ within the same split.
+
+\subsection{Wind edge weight}
+For a directed edge $j\to i$ at hour $t$ (wind at the source station $j$):
+\begin{equation}
+w_{ji}(t)=\max(0,\cos\delta)\,\mathbb{1}[\delta<90^\circ]\cdot\frac{v_j(t)}{v_j(t)+5}\cdot
+\exp\!\left(-\frac{d_{ji}}{\lambda}\right),\qquad \lambda=1.93\text{ km},
+\end{equation}
+where $\delta$ is the angle between the wind transport direction and the bearing $j\to i$,
+$v_j$ is the wind speed (km/h; weight 0 below 0.5\,km/h), and $d_{ji}$ is the Haversine
+distance. The static edge weight is $\exp(-d_{ji}/\lambda)$.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.40\linewidth}\centering
+\includegraphics[width=\linewidth]{fig03_graph_map.png}
+\end{minipage}\hfill
+\begin{minipage}{0.57\linewidth}\centering
+\includegraphics[width=\linewidth]{fig04_wind_weight_factors.png}
+\end{minipage}
+\caption{Left: the 41-node graph (blue: supervised; orange: context-only). Right: the three
+factors of the wind edge weight.}
+\end{figure}
+
+%======================================================================
+\section{Models}
+
+\subsection{Baselines}
+\begin{itemize}
+\item \textbf{Persistence:} $\widehat{\mathrm{PM}}(t{+}h)=\mathrm{PM}(t)$ (residual $=0$).
+\item \textbf{Diurnal persistence:} $\widehat{\mathrm{PM}}(t{+}h)=\mathrm{PM}(t{+}h{-}24)$,
+the value at the same hour on the previous day. At $h{=}24$ it equals persistence.
+\end{itemize}
+
+\subsection{Shared neural backbone}
+All three neural models share every component except the spatial block:
+\begin{enumerate}
+\item \textbf{Input projection:} $\mathbf{h}=\mathrm{Linear}(22\to d)(\mathbf{x})$, applied to
+each node and hour; $\mathbf{x}\in\mathbb{R}^{B\times24\times41\times22}$.
+\item \textbf{Spatial block} (per hour, shared weights; variant-specific, Section~\ref{sec:variants}).
+\item \textbf{Temporal block:} a single-layer GRU (hidden size $d$) over the 24 hours of each node.
+\item \textbf{Output head:} $\mathrm{Linear}(d\to4)$ on the last hidden state, giving one scaled
+residual per horizon; output shape $B\times41\times4$.
+\end{enumerate}
+
+\subsection{Graph attention block (EdgeGATv2)}
+For node $i$ and each incoming valid edge $j\to i$ (including a self-loop with attribute 1.0),
+with 4 heads:
+\begin{align}
+e_{ji} &= \mathbf{a}^{\top}\,\mathrm{LeakyReLU}\big(\mathbf{W}_s\mathbf{h}_j+\mathbf{W}_d\mathbf{h}_i
+          +\mathbf{W}_e\,a_{ji}(t)\big),\\
+\alpha_{ji} &= \operatorname{softmax}_{j}(e_{ji}),\qquad e_{ji}=-\infty\text{ if either endpoint lacks valid input},\\
+\mathbf{h}'_i &= \mathbf{W}_o\textstyle\sum_j \alpha_{ji}\,\mathbf{W}_s\mathbf{h}_j,\\
+\mathbf{h}_i &\leftarrow \mathrm{LayerNorm}\big(\mathbf{h}_i+\mathrm{Dropout}(\mathrm{ELU}(\mathbf{h}'_i))\big).
+\end{align}
+The edge attribute $a_{ji}(t)$ enters only as the additive term $\mathbf{W}_e a_{ji}(t)$ in the
+attention logit; it does not gate messages. The block is implemented densely in PyTorch and
+was verified against a reference implementation (maximum difference $1.2\times10^{-7}$).
+
+\subsection{The three variants}\label{sec:variants}
+\begin{table}[H]
+\centering\small
+\caption{Model variants. Only the spatial block differs.}
+\begin{tabular}{lll}
+\toprule
+Model & Spatial block & Edge attribute $a_{ji}(t)$ \\
+\midrule
+Wind-dynamic GAT-GRU (primary) & EdgeGATv2 & $w_{ji}(t)$ (wind weight, Eq.~1) \\
+Static-distance GAT-GRU & EdgeGATv2 & $\exp(-d_{ji}/\lambda)$ (constant) \\
+No-graph GRU (matched backbone) & $\mathbf{h}\leftarrow\mathrm{LayerNorm}(\mathbf{h})$ & none \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{fig05_architecture.png}
+\caption{Implemented GAT-GRU architecture and tensor shapes.}
+\end{figure}
+
+\subsection{Training procedure}
+\begin{table}[H]
+\centering\small
+\caption{Training configuration (identical for all variants).}
+\begin{tabular}{ll}
+\toprule
+Setting & Value \\
+\midrule
+Loss & Masked MSE on scaled residuals; equal weight for the 4 horizons \\
+Target scaling & One standard scaler per horizon, fitted on training targets \\
+Optimiser & Adam, weight decay $10^{-5}$, gradient clipping 1.0, batch size 32 \\
+Epochs & At most 40; early stopping (patience 6) on validation RMSE at $h{=}6$ \\
+Dropout & 0.1 (features); attention dropout disabled \\
+Attention heads / GRU layers & 4 / 1 \\
+Tuning grid & $d=\text{hidden}\in\{32,64\}$, learning rate $\in\{10^{-3},3{\times}10^{-4}\}$ \\
+Selection & Seed 0 on 3 expanding-window folds; lowest mean RMSE at $h{=}6$ \\
+Final models & Selected configuration, seeds 0--4, trained on fold\_3 \\
+Ensemble & Mean prediction of the 5 seeds \\
+Hardware & CPU only (PyTorch 2.12.1+cpu), 8 cores \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Development folds (validation blocks of 818 h).}
+\begin{tabular}{llll}
+\toprule
+Fold & Training period & Validation period & Train / val.\ windows \\
+\midrule
+fold\_1 & 2025-11-26 to 2026-02-25 13:00 & 2026-02-25 14:00 to 03-31 15:00 & 2,097 / 794 \\
+fold\_2 & 2025-11-26 to 2026-03-31 15:00 & 2026-03-31 16:00 to 05-04 17:00 & 2,915 / 758 \\
+fold\_3 & 2025-11-26 to 2026-05-04 17:00 & 2026-05-04 18:00 to 06-07 19:00 & 3,697 / 721 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Hyperparameter Selection Results}
+
+\begin{table}[H]
+\centering\small
+\caption{Validation RMSE at $h{=}6$ (\ugm) for every tuning run (seed 0). Bold: selected
+configuration (lowest mean over the three folds). 36 runs in total.}
+\begin{adjustbox}{max width=\linewidth}\input{tables/selection.tex}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{fig08_selection.png}
+\caption{Mean validation RMSE at $h{=}6$ over three folds; circles mark selected configurations.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Final five-seed training runs on fold\_3.}
+\begin{adjustbox}{max width=\linewidth}\input{tables/training.tex}\end{adjustbox}
+\end{table}
+
+%======================================================================
+\section{Validation Results}
+
+\subsection{Individual seeds}
+\begin{table}[H]
+\centering\small
+\caption{Validation RMSE (\ugm) of each seed, all horizons.}
+\begin{adjustbox}{max width=\linewidth}\input{tables/per_seed_rmse.tex}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Validation MAE (\ugm) of each seed, all horizons.}
+\begin{adjustbox}{max width=\linewidth}\input{tables/per_seed_mae.tex}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{fig09_seed_rmse.png}
+\caption{Validation RMSE at $h{=}6$ for each seed (dots) and the seed mean (bars).}
+\end{figure}
+
+\subsection{Seed ensemble and baselines}
+All models and baselines are scored on identical (window, node, horizon) targets
+(verified).
+
+\begin{table}[H]
+\centering\small
+\caption{Seed-ensemble metrics on the validation period. Bias = mean(forecast $-$ observed);
+WAPE = $\sum|e|/\sum|y|$. Units: \ugm\ except $R^2$ and WAPE.}
+\begin{adjustbox}{max width=\linewidth}\input{tables/ensemble.tex}\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Skill relative to persistence, $1-\mathrm{RMSE}/\mathrm{RMSE}_{\text{persistence}}$ (seed ensemble).}
+\begin{adjustbox}{max width=\linewidth}\input{tables/skill.tex}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{fig10_rmse_by_horizon.png}
+\caption{Seed-ensemble RMSE by horizon for the three models and two baselines.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig15_actual_vs_predicted_scatter.png}
+\caption{Wind-dynamic GAT-GRU (seed ensemble): observed vs.\ predicted PM2.5 by horizon.}
+\end{figure}
+
+\subsection{Paired statistical comparisons}
+RMSE differences were tested with a paired day-block bootstrap (calendar days resampled jointly
+for both models; 2,000 resamples; 33--34 blocks). $\Delta$RMSE is the first model minus the
+second (negative favours the first). H1 and H2 at $h{=}6$ are Holm-adjusted together.
+
+\begin{table}[H]
+\centering\small
+\caption{Paired comparisons between the neural models (seed ensembles).}
+\begin{adjustbox}{max width=\linewidth}\input{tables/paired_models.tex}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{fig11_paired_differences.png}
+\caption{RMSE differences with 95\% bootstrap confidence intervals.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Each model compared with the baselines.}
+\begin{adjustbox}{max width=\linewidth}\input{tables/paired_baselines.tex}\end{adjustbox}
+\end{table}
+
+\subsection{High-pollution targets}
+\begin{table}[H]
+\centering\small
+\caption{Seed-ensemble metrics at $h{=}6$ on targets with observed PM2.5 $>$ 55.5\ugm\
+(descriptive; no confidence intervals).}
+\begin{adjustbox}{max width=\linewidth}\input{tables/high_pm.tex}\end{adjustbox}
+\end{table}
+
+\subsection{Edge-sensitivity diagnostic}
+The five trained wind-dynamic models were re-evaluated (inference only) after replacing their
+edge inputs.
+
+\begin{table}[H]
+\centering\small
+\caption{Validation RMSE at $h{=}6$ (\ugm) of the trained wind-dynamic seeds under altered edge inputs.}
+\begin{adjustbox}{max width=\linewidth}\input{tables/edge_sensitivity.tex}\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{fig12_edge_sensitivity.png}
+\caption{Change in RMSE at $h{=}6$ relative to the trained model, one dot per seed.}
+\end{figure}
+
+%======================================================================
+\section{Summary of Results}
+\begin{itemize}
+\item All three neural models beat persistence at $h{=}6$ (ensemble RMSE 10.83--10.87 vs.\
+14.16\ugm; $\approx$23\% skill; CI excludes 0). None beats diurnal persistence significantly
+(11.80\ugm).
+\item \textbf{H1} (static graph vs.\ no graph) at $h{=}6$: $\Delta=+0.002$\ugm,
+Holm $p=1.00$. Not supported on validation.
+\item \textbf{H2} (wind vs.\ static) at $h{=}6$: $\Delta=-0.044$\ugm, Holm $p=1.00$.
+Not supported on validation.
+\item The only significant model-to-model difference is wind vs.\ static at $h{=}1$
+($-0.031$\ugm, 0.5\%), which is practically negligible.
+\item Replacing the wind attribute changes the trained models' RMSE by at most 0.026\ugm;
+removing all neighbour edges changes it by $-0.039$ to $+0.066$\ugm. The models rely mainly
+on each station's own history.
+\item Validation scores are optimistic, because fold\_3 validation was also used for selection
+and early stopping. Final conclusions require the frozen T1/T2 evaluation.
+\end{itemize}
+
+\end{document}

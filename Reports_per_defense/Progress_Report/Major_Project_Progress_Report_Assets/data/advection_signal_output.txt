@@ -1,0 +1,18 @@
+
+weighted sum of (pm_nbr - pm_i):
+h= 1 n=89326  r(static)=+0.262  r(wind)=+0.212  r(wind_shuffled)=+0.136  R2 static=0.0686 +wind=+0.0006 +shuffled=+0.0014
+h= 6 n=86986  r(static)=+0.257  r(wind)=+0.203  r(wind_shuffled)=+0.155  R2 static=0.0659 +wind=+0.0003 +shuffled=+0.0001
+h=12 n=85213  r(static)=+0.305  r(wind)=+0.233  r(wind_shuffled)=+0.175  R2 static=0.0930 +wind=+0.0001 +shuffled=+0.0005
+h=24 n=83954  r(static)=+0.266  r(wind)=+0.184  r(wind_shuffled)=+0.145  R2 static=0.0708 +wind=+0.0005 +shuffled=+0.0010
+
+weighted mean of (pm_nbr - pm_i):
+h= 1 n=89326  r(static)=+0.271  r(wind)=+0.243  r(wind_shuffled)=+0.176  R2 static=0.0735 +wind=+0.0016 +shuffled=+0.0000
+h= 6 n=86986  r(static)=+0.258  r(wind)=+0.227  r(wind_shuffled)=+0.195  R2 static=0.0663 +wind=+0.0011 +shuffled=+0.0014
+h=12 n=85213  r(static)=+0.312  r(wind)=+0.259  r(wind_shuffled)=+0.210  R2 static=0.0972 +wind=+0.0002 +shuffled=+0.0001
+h=24 n=83954  r(static)=+0.280  r(wind)=+0.229  r(wind_shuffled)=+0.184  R2 static=0.0783 +wind=+0.0001 +shuffled=+0.0001
+
+incremental R2 over own history (pm_t, pm_t-1, 24h mean), weighted mean terms:
+h= 1 own=0.1639  +static=+0.0437  +wind(after static)=+0.0010  +shuffled(after static)=+0.0001
+h= 6 own=0.5590  +static=+0.0009  +wind(after static)=+0.0001  +shuffled(after static)=+0.0001
+h=12 own=0.3098  +static=+0.0086  +wind(after static)=+0.0000  +shuffled(after static)=+0.0001
+h=24 own=0.1720  +static=+0.0096  +wind(after static)=+0.0000  +shuffled(after static)=+0.0000

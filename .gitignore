@@ -60,3 +60,6 @@ export.py
 
 results
 test.py
+
+# local run logs and worktree venv
+logs/
