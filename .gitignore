@@ -53,13 +53,10 @@ reports
 models/checkpoints/
 models/weights/
 
-# Logs
-logs/
+# Local model outputs and reproducible experiment tables
+/results/
+/experiments/**/*.csv
+.pytest_cache/
 
-export.py
-
-results
-test.py
-
-# local run logs and worktree venv
-logs/
+# Local run logs
+/logs/
