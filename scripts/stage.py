@@ -10,8 +10,6 @@ SCRIPTS = Path(__file__).resolve().parent
 
 def stages():
     paths = sorted((SCRIPTS / 'stages').glob('*/[0-9]*.py'), key=lambda p: p.name)
-    # Allow unmigrated stages to run while each phase moves into its own folder.
-    paths.extend(SCRIPTS.glob('[0-9]*.py'))
     registry = {p.name.split('_', 1)[0]: p for p in paths}
     if len(registry) != len(paths):
         raise ValueError('Duplicate stage number under scripts/stages')
