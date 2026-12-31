@@ -1,8 +1,16 @@
+import argparse
+import sys
+from pathlib import Path
+
+if __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 import pandas as pd
 from downloaders.base_downloader import BaseDownloader
 from clients.http_client import get_json
 from logger import logger
 from datetime import datetime
+from config import DATA_CUTOFF_DATE
 from config import (
     STATIONS_FILE,
     WEATHER_DIR,
@@ -21,7 +29,7 @@ class WeatherDownloader(BaseDownloader):
     def __init__(self):
         super().__init__(WEATHER_DIR)
 
-    def run(self):
+    def run(self, with_grid=False):
         self.ensure_output_directory()
         stations = pd.read_csv(STATIONS_FILE)
         
@@ -44,6 +52,10 @@ class WeatherDownloader(BaseDownloader):
                     end_date = datetime.now().strftime("%Y-%m-%d")
                 else:
                     end_date = f"{year}-12-31"
+                # Protocol cutoff: never download weather after it.
+                end_date = min(end_date, DATA_CUTOFF_DATE)
+                if f"{year}-01-01" > end_date:
+                    continue
                 params = {
                     "latitude": lat,
                     "longitude": lon,
@@ -93,17 +105,11 @@ class WeatherDownloader(BaseDownloader):
                 })
 
                 df["station"] = station
-
-                # Coordinates requested from Open-Meteo (the OpenAQ station).
                 df["latitude"] = lat
                 df["longitude"] = lon
-
-                # Coordinates actually selected by Open-Meteo. The API
-                # documents these as the centre of the weather grid cell used
-                # to generate the returned series.
-                df["weather_grid_latitude"] = data.get("latitude")
-                df["weather_grid_longitude"] = data.get("longitude")
-                df["weather_grid_elevation"] = data.get("elevation")
+                if with_grid:
+                    for key in ("latitude", "longitude", "elevation"):
+                        df[f"weather_grid_{key}"] = data.get(key)
                 
                 self.save_dataframe(
                     df,
@@ -111,9 +117,14 @@ class WeatherDownloader(BaseDownloader):
                 )
                 logger.info(f"✓ Saved {station} ({year})")
 
+              
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--with-grid', action='store_true',
+                        help='Save returned grid coordinates and elevation in new files')
+    args = parser.parse_args()
     downloader = WeatherDownloader()
-    downloader.run()
+    downloader.run(with_grid=args.with_grid)
     downloader.summary()
-        
-    

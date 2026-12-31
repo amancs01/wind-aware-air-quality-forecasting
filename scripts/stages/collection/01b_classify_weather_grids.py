@@ -2,9 +2,9 @@
 Classify weather stations by Open-Meteo grid cell and detect stations
 with identical weather time series.
 
-Place this file in the project's ``scripts`` directory and run:
+From the repository root run:
 
-    python scripts/01b_classify_weather_grids.py
+    python scripts/stage.py 01b
 
 Outputs are written to ``reports/weather_grids``.
 
@@ -18,12 +18,16 @@ The script supports two cases:
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
 import numpy as np
 import pandas as pd
+
+if __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from config import PROJECT_ROOT, WEATHER_DIR
 

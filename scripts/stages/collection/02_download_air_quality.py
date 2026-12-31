@@ -1,7 +1,14 @@
+import sys
+from pathlib import Path
+
+if __package__ is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 import pandas as pd
 
 from api import fetch_all_measurements
 from config import (
+    AIR_QUALITY_DIR,
     STATIONS_METADATA_FILE,
     START_YEAR,
     END_YEAR,
@@ -24,7 +31,7 @@ from downloaders.base_downloader import BaseDownloader
 class AirQualityDownloader(BaseDownloader):
 
     def __init__(self):
-        super().__init__("../data/raw/air_quality")
+        super().__init__(AIR_QUALITY_DIR)
 
     def run(self):
 
