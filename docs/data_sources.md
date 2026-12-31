@@ -11,12 +11,12 @@ Study area: stations within `SEARCH_RADIUS` (25 km) of central Kathmandu (`27.71
 
 ## OpenAQ (Air Quality)
 
-**Access**: Requires a free API key (`OPENAQ_API_KEY` in `.env`). Retrieval flow is Location → Sensor → Measurements; only sensors reporting PM2.5 are used (`scripts/00_discover_stations.py`).
+**Access**: Requires a free API key (`OPENAQ_API_KEY` in `.env`). Retrieval flow is Location → Sensor → Measurements; only sensors reporting PM2.5 are used (`scripts/stages/collection/00_discover_stations.py`).
 
 **Implemented**
 - Station discovery within the study radius
 - PM2.5 sensor identification per station
-- Monthly-partitioned measurement retrieval (`scripts/02_download_air_quality.py`)
+- Monthly-partitioned measurement retrieval (`scripts/stages/collection/02_download_air_quality.py`)
 - Retry mechanism with exponential backoff
 
 **Known issues**
@@ -28,7 +28,7 @@ Study area: stations within `SEARCH_RADIUS` (25 km) of central Kathmandu (`27.71
 Most Nepal stations on OpenAQ are provided by GD Labs, and most GD Labs stations only report consistent measurements starting in late 2025. As a result, air-quality coverage is far shorter than weather coverage for most stations (roughly 8–10 months vs. ~5 years) — Embassy Kathmandu is the notable exception with denser historical coverage. This is handled in preprocessing by:
 
 - Merging weather and PM2.5 on aligned timestamps.
-- Trimming leading periods where no PM2.5 measurement exists (`scripts/07_trim_data.py`).
+- Trimming leading periods where no PM2.5 measurement exists (`scripts/stages/preparation/07_trim_data.py`).
 - Retaining later gaps in the record for future imputation experiments.
 
 ## Open-Meteo (Weather)
@@ -36,7 +36,7 @@ Most Nepal stations on OpenAQ are provided by GD Labs, and most GD Labs stations
 **Access**: No API key required.
 
 **Implemented**
-- Per-station, per-year hourly retrieval (`scripts/01_download_weather.py`) for: `temperature_2m`, `relative_humidity_2m`, `dew_point_2m`, `surface_pressure`, `wind_speed_10m`, `wind_direction_10m`, `precipitation`.
+- Per-station, per-year hourly retrieval (`scripts/stages/collection/01_download_weather.py`) for: `temperature_2m`, `relative_humidity_2m`, `dew_point_2m`, `surface_pressure`, `wind_speed_10m`, `wind_direction_10m`, `precipitation`.
 - `wind_direction_10m` is treated as meteorological FROM direction,
   clockwise from north. Derived `wind_u` and `wind_v` are physical
   eastward/northward components.

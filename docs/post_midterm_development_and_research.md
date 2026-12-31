@@ -1587,7 +1587,7 @@ baseline, not a tuned sequence-model study.
 Implementation:
 
 ```text
-scripts/20_lstm_baseline.py
+scripts/stages/forecasting/20_lstm_baseline.py
 scripts/analysis/lstm_baseline.py
 ```
 
@@ -1729,7 +1729,7 @@ prediction = PM2.5(t) + predicted_delta
 Implementation:
 
 ```text
-scripts/21_lstm_residual_baseline.py
+scripts/stages/forecasting/21_lstm_residual_baseline.py
 scripts/analysis/lstm_residual_baseline.py
 ```
 
@@ -1830,7 +1830,7 @@ Do not merge Nirika-work as-is.
 A reproducible audit helper was added:
 
 ```text
-scripts/22_graph_design_audit.py
+scripts/stages/graph_modeling/22_graph_design_audit.py
 scripts/analysis/graph_design_audit.py
 docs/graph_design_audit.md
 ```
@@ -2397,7 +2397,7 @@ Implementation:
 
 ```text
 scripts/analysis/graph_window_coverage_diagnosis.py
-scripts/24_graph_window_coverage_diagnosis.py
+scripts/stages/graph_modeling/24_graph_window_coverage_diagnosis.py
 ```
 
 This was a read-only analysis. It did not change the dataset, split,
@@ -2516,7 +2516,7 @@ Implementation:
 
 ```text
 scripts/analysis/graph_experiment_timeline_redesign.py
-scripts/25_graph_experiment_timeline_redesign.py
+scripts/stages/graph_modeling/25_graph_experiment_timeline_redesign.py
 ```
 
 Generated separate graph-protocol artifacts:
@@ -2671,7 +2671,7 @@ Implementation:
 
 ```text
 scripts/analysis/freeze_policy_b_graph_protocol.py
-scripts/26_freeze_policy_b_graph_protocol.py
+scripts/stages/graph_modeling/26_freeze_policy_b_graph_protocol.py
 ```
 
 Frozen protocol:

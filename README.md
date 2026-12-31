@@ -6,7 +6,7 @@ Final Year Major Project — an explainable, wind-aware forecasting system for P
 
 Historical PM2.5 forecasting models typically treat air-quality stations as independent time series and ignore how wind physically transports pollution between locations. This project builds a spatio-temporal forecasting pipeline that incorporates wind direction and speed as first-class features, with the long-term goal of training a Graph Attention + GRU network (GAT-GRU) that treats monitoring stations as nodes in a graph connected along the prevailing wind field.
 
-The current stage of the project focuses on the data engineering pipeline and classical ML baselines; the graph neural network is the next milestone (see [Roadmap](#roadmap)).
+Stage 1 compared wind-aware, static-distance and no-graph models on development data. See the [technical report](docs/technical_report_gat_gru.md) and [experiment index](experiments/README.md).
 
 ## How It Works
 
@@ -46,7 +46,7 @@ transport_direction = (wind_direction + 180) % 360
 | ------------------- | ----- |
 | Language             | Python 3.10+ |
 | Data handling        | Pandas, NumPy |
-| Machine learning     | scikit-learn (baseline models), PyTorch (planned — GAT-GRU) |
+| Machine learning     | scikit-learn (baseline models), PyTorch (GAT-GRU) |
 | Data sources         | [OpenAQ](https://openaq.org/) (air quality), [Open-Meteo](https://open-meteo.com/) (weather) |
 | Visualization        | Matplotlib |
 | API layer (planned)  | FastAPI |
@@ -57,24 +57,20 @@ transport_direction = (wind_direction + 180) % 360
 ```
 wind-aware-air-quality-forecasting/
 ├── docs/                        # Design docs, research notes, changelog
+├── experiments/                 # Standalone research studies and diagnostics
+├── tests/                       # Automated correctness and leakage tests
+├── pytest.ini                   # Default test discovery scope
 ├── scripts/
-│   ├── 00_discover_stations.py     # Find OpenAQ stations near Kathmandu
-│   ├── 01_download_weather.py      # Download hourly weather (Open-Meteo)
-│   ├── 02_download_air_quality.py  # Download PM2.5 measurements (OpenAQ)
-│   ├── 03_validate_data.py         # Validate raw data quality
-│   ├── 04_profile_dataset.py       # Generate dataset profiling reports
-│   ├── 05_preprocess_data.py       # Timestamp normalization
-│   ├── 06_analyze_merge_data.py    # Merge weather + air quality
-│   ├── 07_trim_data.py             # Trim leading rows with no PM2.5
-│   ├── 07b_validate_timestamps.py  # Verify merged timestamps
-│   ├── 08_feature_engineering.py   # Lag, rolling, cyclical, wind features
-│   ├── 09_prepare_dataset.py       # Build the final ML-ready dataset
-│   ├── 10_split_dataset.py         # Train / validation / test split
-│   ├── 11_verify_split.py          # Sanity-check the split
-│   ├── 12_persistence_baseline.py  # Naive persistence baseline model
-│   ├── 13_linear_regression.py     # Linear regression model
-│   ├── 14_feature_correlation.py   # Feature correlation analysis + plots
-│   ├── run_pipeline.py             # Runs all steps above in order
+│   ├── stage.py                    # List or run individual stages
+│   ├── stages/
+│   │   ├── collection/             # 00–02b: station discovery and downloads
+│   │   ├── preparation/            # 02c–11: validation, features and splits
+│   │   ├── forecasting/            # 12–21: baselines, tuning and ablations
+│   │   └── graph_modeling/         # 22–29: graph diagnostics and GAT-GRU
+│   ├── run_pipeline.py             # Baseline pipeline
+│   ├── run_gat_gru_pipeline.py     # Graph forecasting pipeline
+│   ├── analysis/                   # Analysis modules used by numbered stages
+│   ├── graph/, gnn/                # Graph construction and GAT-GRU implementation
 │   ├── clients/, downloaders/      # Reusable HTTP client + downloader base class
 │   ├── models/                     # BaseModel + model implementations
 │   ├── preprocessing/              # Merging, trimming, feature engineering logic
@@ -86,7 +82,9 @@ wind-aware-air-quality-forecasting/
 └── .env.example
 ```
 
-Running the pipeline creates `data/`, `reports/`, `models/`, and `results/` directories at the project root (all git-ignored — see [Data & Outputs](#data--outputs)).
+Running the pipeline writes local artifacts under `data/`, `reports/`, `models/`, and `results/` (see [Data & Outputs](#data--outputs)). Keep generated data splits under `data/processed/split/` separate from the Python test suite.
+
+For automated tests, install `pytest` alongside the project dependencies and run `python -m pytest` from the repository root. Tests requiring the development arrays skip when those files are absent. Standalone research commands are listed in [experiments/](experiments/README.md).
 
 ## Getting Started
 
@@ -123,26 +121,25 @@ All other settings (study area coordinates, date range, weather variables, featu
 
 ### Running the Pipeline
 
-Each script is numbered and meant to be run in order from the `scripts/` directory. To run everything end-to-end:
+From the repository root, list stages or run one by its original number. For older instructions that name a numbered file, pass its number to the launcher. You can also run a file directly at its new path, e.g. `python scripts/stages/collection/01_download_weather.py --help`.
 
 ```bash
-cd scripts
-python run_pipeline.py
+python scripts/stage.py                  # list stages without running them
+python scripts/stage.py 01 --with-grid   # weather download with returned grid metadata
+python scripts/stage.py 02b --help       # hourly PM2.5 download options
+python scripts/stage.py graph/05         # dynamic graph edge weights
+python scripts/stage.py 29 --help        # model selection, seeds and evaluation
 ```
 
-This executes steps `00` through `14` sequentially and stops immediately if any step fails.
-
-To run an individual stage instead (useful during development):
+The baseline pipeline requires existing downloads. The graph data pipeline reuses the station registry and weather, downloads hourly PM2.5 and rebuilds the development dataset. Use `graph` to run just the local graph phase. Both runners stop on the first failed stage.
 
 ```bash
-cd scripts
-python 00_discover_stations.py
-python 01_download_weather.py
-python 02_download_air_quality.py
-# ...and so on
+python scripts/run_pipeline.py
+python scripts/run_gat_gru_pipeline.py graph
+python scripts/run_gat_gru_pipeline.py all
 ```
 
-> Downloads are resumable — both downloaders skip files that already exist on disk, so re-running a step is safe.
+> The weather downloader skips existing files. `01 --with-grid` replaces the separate grid downloader and honors the same study cutoff as `01`.
 
 ## Data & Outputs
 

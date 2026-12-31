@@ -111,7 +111,7 @@ Findings:
 A documentation/audit helper was added:
 
 ```text
-scripts/22_graph_design_audit.py
+scripts/stages/graph_modeling/22_graph_design_audit.py
 scripts/analysis/graph_design_audit.py
 ```
 

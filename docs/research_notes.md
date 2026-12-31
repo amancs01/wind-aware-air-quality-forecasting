@@ -1147,7 +1147,7 @@ future node features are used.
 
 Before GNN training, the existing graph-window artifacts were diagnosed
 with `scripts/analysis/graph_window_coverage_diagnosis.py` and
-`scripts/24_graph_window_coverage_diagnosis.py`. This was a read-only
+`scripts/stages/graph_modeling/24_graph_window_coverage_diagnosis.py`. This was a read-only
 analysis: it did not alter the dataset, split, graph, masks, dynamic edge
 weights, snapshots, or window artifacts.
 
@@ -1221,7 +1221,7 @@ threshold. Test coverage must not be used to choose those settings.
 
 The graph timeline was redesigned with
 `scripts/analysis/graph_experiment_timeline_redesign.py` and
-`scripts/25_graph_experiment_timeline_redesign.py`. This analysis used
+`scripts/stages/graph_modeling/25_graph_experiment_timeline_redesign.py`. This analysis used
 station deployment and data-availability timing only. It did not train a
 model, inspect graph-model performance, overwrite station-wise splits, or
 modify the graph artifacts.
@@ -1329,7 +1329,7 @@ their inputs exist.
 
 The final Policy-B graph dataset protocol was frozen with
 `scripts/analysis/freeze_policy_b_graph_protocol.py` and
-`scripts/26_freeze_policy_b_graph_protocol.py`. This created separate
+`scripts/stages/graph_modeling/26_freeze_policy_b_graph_protocol.py`. This created separate
 graph-model artifacts under `data/processed/graph/policy_b/` and did not
 modify old global graph-window artifacts or station-wise splits. No graph
 model was trained.

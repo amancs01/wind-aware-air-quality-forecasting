@@ -930,16 +930,16 @@ This milestone has now been implemented and validated on `main`.
 Implemented:
 
 - Added OpenAQ `/hours` download support in `scripts/api.py` through a separate paginated helper.
-- Added `scripts/02b_download_hourly_air_quality.py` to download raw hourly PM2.5 interval records.
+- Added `scripts/stages/collection/02b_download_hourly_air_quality.py` to download raw hourly PM2.5 interval records.
 - Added `AIR_QUALITY_HOURLY_RAW_DIR = data/raw/air_quality_hourly/` for untouched OpenAQ `/hours` records.
 - Added `AIR_QUALITY_HOURLY_DIR = data/processed/air_quality_hourly/` for canonical hourly PM2.5 records.
 - Preserved hourly interval metadata including local/UTC interval start and end, period label/interval, and coverage fields where returned by OpenAQ.
-- Added `scripts/preprocessing/hourly_air_quality_preparer.py` and `scripts/02c_prepare_hourly_air_quality.py`.
+- Added `scripts/preprocessing/hourly_air_quality_preparer.py` and `scripts/stages/preparation/02c_prepare_hourly_air_quality.py`.
 - Canonical AQ timestamp is the local interval end: `timestamp = datetime_to_local` represented as naive local Kathmandu clock time for later weather compatibility.
 - Original timezone-aware OpenAQ local/UTC interval columns are preserved in the canonical files for auditability.
 - Canonical preparation keeps only records where `datetime_to_local.minute == 0`.
 - Duplicate canonical timestamps are explicitly checked and fail with a diagnostic file rather than being silently deduplicated.
-- Added `scripts/validation/hourly_air_quality_validator.py` and `scripts/02d_validate_hourly_air_quality.py`.
+- Added `scripts/validation/hourly_air_quality_validator.py` and `scripts/stages/preparation/02d_validate_hourly_air_quality.py`.
 - Validation reports are written to `reports/validation/hourly_air_quality_validation.csv` and `reports/validation/hourly_air_quality_validation_summary.csv`.
 - Duplicate station-name handling was added for the new hourly layer: duplicated station names such as `Kathmandu University` are stored with sensor-qualified dataset names so distinct PM2.5 sensors do not collide.
 
@@ -970,7 +970,7 @@ Superseded by Section 26:
 - `DataMerger` has since been switched to `AIR_QUALITY_HOURLY_DIR`.
 - The old downstream AQ timestamp `.floor("h")` merge behavior has
   since been removed.
-- `scripts/04_profile_dataset.py` has since been migrated to canonical
+- `scripts/stages/preparation/04_profile_dataset.py` has since been migrated to canonical
   hourly AQ coverage.
 - `scripts/run_pipeline.py` now documents the canonical hourly modeling
   pipeline.
@@ -997,7 +997,7 @@ Implemented:
 
 - `PROJECT_HANDOVER.md` now exists in the repository root and is the
   canonical handover going forward.
-- `scripts/04_profile_dataset.py` now profiles canonical hourly AQ from
+- `scripts/stages/preparation/04_profile_dataset.py` now profiles canonical hourly AQ from
   `AIR_QUALITY_HOURLY_DIR` instead of raw OpenAQ `/measurements`.
 - `station_coverage.csv` now carries `dataset_name`, `station`, and
   `sensor_id` so duplicated human-readable station names do not collapse
@@ -2143,7 +2143,7 @@ reuse the final test split for feature/model selection.
 Implemented validation-only sequence dataset design for a future LSTM:
 
 ``` text
-scripts/19_lstm_sequence_dataset_validation.py
+scripts/stages/forecasting/19_lstm_sequence_dataset_validation.py
 scripts/analysis/lstm_sequence_dataset_validation.py
 ```
 
@@ -2282,7 +2282,7 @@ LSTM baseline, but no LSTM training has been performed yet.
 Implemented the first validation-only LSTM forecasting baseline:
 
 ``` text
-scripts/20_lstm_baseline.py
+scripts/stages/forecasting/20_lstm_baseline.py
 scripts/analysis/lstm_baseline.py
 ```
 
@@ -2445,7 +2445,7 @@ been produced.
 Implemented a separate residual LSTM experiment:
 
 ``` text
-scripts/21_lstm_residual_baseline.py
+scripts/stages/forecasting/21_lstm_residual_baseline.py
 scripts/analysis/lstm_residual_baseline.py
 ```
 
@@ -2608,7 +2608,7 @@ Completed a documentation/audit pass before implementing dynamic wind
 edges:
 
 ``` text
-scripts/22_graph_design_audit.py
+scripts/stages/graph_modeling/22_graph_design_audit.py
 scripts/analysis/graph_design_audit.py
 docs/graph_design_audit.md
 ```
@@ -2811,7 +2811,7 @@ data/processed/graph/design_audit/*
 Validation command:
 
 ``` text
-python scripts/22_graph_design_audit.py
+python scripts/stage.py 22
 ```
 
 **Handover status:** Static graph foundation is corrected and validated.
@@ -3210,7 +3210,7 @@ artifacts:
 
 ``` text
 scripts/analysis/graph_window_coverage_diagnosis.py
-scripts/24_graph_window_coverage_diagnosis.py
+scripts/stages/graph_modeling/24_graph_window_coverage_diagnosis.py
 ```
 
 This analysis did not change the dataset, split, masks, graph, dynamic
@@ -3326,7 +3326,7 @@ Implemented a graph-specific timeline redesign analysis:
 
 ``` text
 scripts/analysis/graph_experiment_timeline_redesign.py
-scripts/25_graph_experiment_timeline_redesign.py
+scripts/stages/graph_modeling/25_graph_experiment_timeline_redesign.py
 ```
 
 This analysis used only station deployment and data-availability timing.
@@ -3501,7 +3501,7 @@ Implemented the frozen Policy-B graph-model protocol:
 
 ``` text
 scripts/analysis/freeze_policy_b_graph_protocol.py
-scripts/26_freeze_policy_b_graph_protocol.py
+scripts/stages/graph_modeling/26_freeze_policy_b_graph_protocol.py
 ```
 
 This creates separate graph-model artifacts and does not modify the old
