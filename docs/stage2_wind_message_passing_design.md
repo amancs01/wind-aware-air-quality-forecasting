@@ -3,8 +3,8 @@
 **Status:** design proposal for team review. **Nothing in this document is implemented or trained.**
 
 The evidence comes from two sources:
-- **Inference on the trained wind-dynamic seeds**, using fold_3 validation (`scripts/analysis/gat_gru_edge_sensitivity.py`).
-- **Linear checks on fold_3 training data only** (`scripts/analysis/gat_gru_advection_signal.py`).
+- **Inference on the trained wind-dynamic seeds**, using fold_3 validation ([edge sensitivity](../experiments/stage1_gat_gru/edge_sensitivity.py)).
+- **Linear checks on fold_3 training data only** ([advection signal](../experiments/stage1_gat_gru/advection_signal.py)).
 
 T1 and T2 were not used.
 

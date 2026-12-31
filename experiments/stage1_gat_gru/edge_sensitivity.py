@@ -1,8 +1,9 @@
 """Inference-only sensitivity of trained wind-dynamic models to the edge
 attribute and to neighbour messages (fold_3 validation only)."""
 import json, sys
+from pathlib import Path
 import numpy as np, torch
-sys.path.insert(0, "C:/Users/ACER/wind-aware-gatgru/scripts")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 from gnn import constants as C
 from gnn.train import load_data, predict, rmse_at_primary, TrainConfig
 from gnn.scaling import fit_scalers

@@ -1,8 +1,9 @@
 """Is there a wind-advection signal in the TRAINING data (fold_3 train only)?
 Correlates neighbour-difference terms with the future residual pm(t+h)-pm(t)."""
 import sys
+from pathlib import Path
 import numpy as np
-sys.path.insert(0, "C:/Users/ACER/wind-aware-gatgru/scripts")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 from gnn import constants as C
 from gnn.train import load_data
 a, w = load_data()

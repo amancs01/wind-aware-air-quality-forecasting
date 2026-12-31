@@ -216,7 +216,7 @@ The static-distance tuning scores match the wind-dynamic ones to within 0.05 µg
 | fold_2 | 25.76 | 25.77 |
 | fold_3 | 11.17 | 11.17 |
 
-**Edge sensitivity check (inference only, fold_3 validation; `scripts/analysis/gat_gru_edge_sensitivity.py`).**
+**Edge sensitivity check (inference only, fold_3 validation; [script](../experiments/stage1_gat_gru/edge_sensitivity.py)).**
 
 The five trained wind-dynamic models were re-scored after changing their edge inputs. The table shows 6 h RMSE.
 
